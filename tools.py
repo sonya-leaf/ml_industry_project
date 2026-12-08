@@ -2,21 +2,16 @@ import re
 
 from rapidfuzz import fuzz
 
-from utils import load_config, read_csv_rows, repo_path
+from utils import read_csv_rows, repo_path
 
 _ABBR_CACHE: list[dict] | None = None
 _ABBR_MAP: dict[str, str] | None = None
-
-# An uppercase run: an abbreviation candidate (АПВ, ДФЗ, КЗ, …).
-_UPPER_TOKEN = re.compile(r"[А-ЯЁA-Z][А-ЯЁA-Z0-9]{1,6}")
 
 
 def load_abbreviations() -> list[dict]:
     global _ABBR_CACHE
     if _ABBR_CACHE is None:
-        cfg = load_config()
-        path = repo_path(cfg["paths"]["data"], "abbreviations.csv")
-        _ABBR_CACHE = read_csv_rows(path)
+        _ABBR_CACHE = read_csv_rows(repo_path("data", "abbreviations.csv"))
     return _ABBR_CACHE
 
 
@@ -35,11 +30,16 @@ def abbreviation_map() -> dict[str, str]:
 
 
 def abbreviation_expansions(text: str, fuzzy: bool = True) -> list[tuple[str, str]]:
+    # An uppercase run: an abbreviation candidate (АПВ, ДФЗ, КЗ, …).
+    upper_token = re.compile(r"[А-ЯЁA-Z][А-ЯЁA-Z0-9]{1,6}")
+
     if not text:
         return []
+
     mapping = abbreviation_map()
     out: list[tuple[str, str]] = []
-    for tok in dict.fromkeys(_UPPER_TOKEN.findall(text)):
+
+    for tok in dict.fromkeys(upper_token.findall(text)):
         upper = tok.upper()
         if upper in mapping:
             out.append((tok, mapping[upper]))
@@ -56,18 +56,22 @@ def abbreviation_expansions(text: str, fuzzy: bool = True) -> list[tuple[str, st
 
 def lookup_abbreviation(query: str, context: str = "", top_k: int = 3) -> list[dict]:
     rows = load_abbreviations()
+
     if not query:
         return []
 
     scored: list[tuple[float, dict]] = []
     q = query.strip()
+
     for row in rows:
         cands = [row.get("abbreviation", ""), *(row.get("spelling_variants") or "").split(",")]
         best = max((fuzz.ratio(q.lower(), c.strip().lower()) / 100.0 for c in cands if c.strip()), default=0.0)
         if best >= 0.4:
             scored.append((best, row))
+
     scored.sort(key=lambda x: x[0], reverse=True)
     out = [dict(r) for _, r in scored[:top_k]]
+
     for o, (s, _) in zip(out, scored[:top_k]):
         o["score"] = round(s, 3)
     return out
@@ -78,12 +82,18 @@ def query_incidents(queries, top_k: int = 5, index=None, pool: int | None = None
         raise ValueError("query_incidents requires a BM25 index (pass index=...)")
     if isinstance(queries, str):
         queries = [queries]
+
     queries = [q for q in queries if q and str(q).strip()]
     depth = max(top_k, pool or top_k)
 
+    return merge_rankings((index.search(q, top_k=depth) for q in queries), top_k)
+
+
+def merge_rankings(rankings, top_k: int) -> list[tuple[str, float]]:
     merged: dict[str, float] = {}
-    for q in queries:
-        for doc_id, score in index.search(q, top_k=depth):
+
+    for ranking in rankings:
+        for doc_id, score in ranking:
             prev = merged.get(doc_id)
             if prev is None or score > prev:
                 merged[doc_id] = score

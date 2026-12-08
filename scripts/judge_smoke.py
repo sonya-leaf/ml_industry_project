@@ -9,29 +9,29 @@ from evaluation import judge_parsing_record, judge_qa_answer
 gold = {
     "source_file_id": "DEMO-007-final.docx",
     "fault": {"description": "короткое замыкание на землю", "faulted_phases": ["A"], "ground_involved": True},
-    "observations": [{"facility": "подстанция (ПС) Северная", "reclosing_result": "unsuccessful",
+    "observations": [{"facility": "подстанция (ПС) Луч", "reclosing_result": "unsuccessful",
                       "reported_causes": ["перекрытие изоляции"]}],
     "evidence": [],
 }
 pred = {
     "source_file_id": "DEMO-007-final.docx",
     "fault": {"description": "КЗ на землю фазы A", "faulted_phases": ["A"], "ground_involved": True},
-    "observations": [{"facility": "ПС Северная", "reclosing_result": "successful",
+    "observations": [{"facility": "ПС Луч", "reclosing_result": "successful",
                       "reported_causes": ["перекрытие изоляции"]}],
     "evidence": [
         {"field_paths": ["/fault"], "chunk": {"source_file_id": "DEMO-007-final.docx", "section": "Описание события",
          "page": 1, "text": "В 11:55 произошло короткое замыкание на землю на фазе A ВЛ 220 кВ."}},
         {"field_paths": ["/observations/0/facility"], "chunk": {"source_file_id": "DEMO-007-final.docx",
-         "section": "Описание события", "page": 1, "text": "На ПС Северная отключился выключатель Q4."}},
+         "section": "Описание события", "page": 1, "text": "На ПС Луч отключился выключатель Q4."}},
     ],
 }
 
 v = judge_parsing_record(gold, pred)
-expected_value = {"fault.description": "correct", "observations/0/facility": "correct",
-                  "observations/0/reclosing_result": "incorrect", "observations/0/reported_causes": "correct"}
+expected_value = {"fault.description": 1, "observations/0/facility": 1,
+                  "observations/0/reclosing_result": 0, "observations/0/reported_causes": 1}
 for path, want in expected_value.items():
-    print(f"{path:36s} value={v['field_verdicts_value'].get(path):10s} "
-          f"with_evidence={v['field_verdicts'].get(path):10s} expected_value={want}")
+    print(f"{path:36s} value={v['field_verdicts_value'].get(path)!s:10s} "
+          f"with_evidence={v['field_verdicts'].get(path)!s:10s} expected_value={want}")
 print("judge_missing", v["judge_missing"])
 
 row = {"question_id": "DEMO-Q1", "expected_status": "answered",

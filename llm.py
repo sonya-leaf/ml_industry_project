@@ -6,21 +6,29 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-try:
-    from dotenv import load_dotenv
-    load_dotenv(Path(__file__).resolve().parent / ".env")
-except ImportError:
-    pass
+from dotenv import load_dotenv
 
-# The agent model used across parsing and QA variants.
-DEFAULT_MODEL = "qwen3.8-27b"
+from logs import trace
+from utils import load_config
+
+# Make QWEN_ENDPOINT / QWEN_API_KEY from the repo .env available to os.getenv() at call time.
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
+# The agent model used across parsing and QA variants. Defaults come from
+# config/models.agent and fall back to the hardcoded values below if the key is absent.
+_agent = (load_config().get("models") or {}).get("agent") or {}
+DEFAULT_MODEL = _agent.get("name") or "qwen3.8-27b"
+_MODEL_TIMEOUT = _agent.get("timeout_s") or 60
+_MODEL_MAX_RETRIES = _agent.get("max_retries") or 3
+_MODEL_MAX_TOKENS = _agent.get("max_tokens") or 4096
+_MODEL_TEMPERATURE = _agent.get("temperature") or 0.0
 
 
 class OpenAIBackend:
     def __init__(self, profile: str = "qwen", **kw):
         self.profile = profile
-        self.timeout = kw.get("timeout", 60)
-        self.max_retries = kw.get("max_retries", 3)
+        self.timeout = kw.get("timeout", _MODEL_TIMEOUT)
+        self.max_retries = kw.get("max_retries", _MODEL_MAX_RETRIES)
         self.last_usage: dict = {}
 
     def complete(self, system: str, user: str, **kw) -> str:
@@ -38,8 +46,8 @@ class OpenAIBackend:
                 {"role": "system", "content": system + "\n/no_think"},
                 {"role": "user", "content": user},
             ],
-            "max_tokens": kw.get("max_tokens", 4096),
-            "temperature": kw.get("temperature", 0.0),
+            "max_tokens": kw.get("max_tokens", _MODEL_MAX_TOKENS),
+            "temperature": kw.get("temperature", _MODEL_TEMPERATURE),
             "chat_template_kwargs": {"enable_thinking": kw.get("thinking", False)},
         }
 
@@ -131,24 +139,16 @@ class _SingletonBackend:
         self._openai = OpenAIBackend()
 
     def complete(self, system: str, user: str, *, source_id: str | None = None, **kw) -> str:
-        started = time.time()
-        text = self._openai.complete(system, user, **kw)
-        # record the call (trace). Imported lazily to avoid a hard dependency at import time.
-        from logs import trace
-        usage = self._openai.last_usage
-        trace.log_call(
+        return trace.traced_completion(
+            lambda: self._openai.complete(system, user, **kw),
+            lambda: self._openai.last_usage,
             system=system,
             system_version=kw.get("system_version"),
             user=user,
-            output=text,
             source_id=source_id,
             model=kw.get("model", DEFAULT_MODEL),
-            latency_s=round(time.time() - started, 3),
             trace_id=kw.get("trace_id"),
-            prompt_tokens=usage.get("prompt_tokens"),
-            completion_tokens=usage.get("completion_tokens"),
         )
-        return text
 
 
 _singleton = _SingletonBackend()

@@ -14,10 +14,11 @@ data/golden_set/raw_docs/qa/
 data/golden_set/parsed_docs/parsing/
 data/golden_set/parsed_docs/qa/
 data/golden_set/questions/qa.csv
-data/working_set/raw_docs/
+data/working_set/
 
 # Generated run artifacts (log files, traces, predictions, indexes)
 out/
+reports/artifacts/
 *.log
 
 # Python

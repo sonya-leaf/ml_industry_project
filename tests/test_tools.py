@@ -1,5 +1,5 @@
 from qa.retrieve import BM25Index
-from tools import lookup_abbreviation, query_incidents
+from tools import abbreviation_expansions, lookup_abbreviation, query_incidents
 
 
 def test_lookup_abbreviation_exact_and_fuzzy():
@@ -13,8 +13,6 @@ def test_lookup_abbreviation_exact_and_fuzzy():
 
 
 def test_expansions_skip_fuzzy_false_friends_when_disabled():
-    from tools import abbreviation_expansions
-
     text = "Подписал ФИО, объект РЖД, станция ГРЭС"
     assert abbreviation_expansions(text, fuzzy=False) == []
     fuzzy = dict(abbreviation_expansions(text, fuzzy=True))

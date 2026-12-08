@@ -1,82 +1,117 @@
 import re
 
-_DATETIME_RE = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{4})[^\d]{0,4}?в\s*(\d{1,2}):(\d{2})(?::(\d{2}))?")
-_DATETIME_ISO_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?")
-_FACILITY_RE = re.compile(r"ПС\s+(\d+\s*кВ\s+)?([А-ЯЁа-яё0-9][А-ЯЁа-яё0-9\-\s]{2,40}?)(?=[.,;:\n]|$)", re.I)
-_KV_RE = re.compile(r"(\d{2,3})\s*кВ")
-_PHASE_RE = re.compile(r"фаз[аыи]?\s*[«\"']?\s*([ABC])|ф\.\s*[«\"']?\s*([ABC])|[«\"']([ABC])[«\"']\s*$", re.I)
-_GROUND_RE = re.compile(r"на\s+землю|замыкан\w+\s+на\s+землю|земл\w+\s+замыкан", re.I)
 
+def _body(chunk) -> str:
+    num_label_re = re.compile(r"^\d+[.)]\s*")
 
-def _chunks_text(chunks) -> str:
-    return "\n".join(c.text for c in chunks)
+    text = chunk.text.strip()
+    heading = (chunk.section or "").strip()
+
+    if heading and text.startswith(heading + "\n"):
+        text = text[len(heading):].strip()
+        # Empty form cells sometimes repeat the numbered column label.
+        if re.sub(num_label_re, "", text).casefold() == heading.casefold():
+            return ""
+    return text
 
 
 def _occurred_at(text: str) -> str | None:
-    m = _DATETIME_ISO_RE.search(text) or _DATETIME_RE.search(text)
+    datetime_iso_re = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?")
+    datetime_re = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{4})[^\d]{0,4}?в\s*(\d{1,2}):(\d{2})(?::(\d{2}))?")
+
+    m = datetime_iso_re.search(text) or datetime_re.search(text)
+
     if not m:
         return None
-    if m.re is _DATETIME_ISO_RE:
+    if m.re is datetime_iso_re:
         return f"{m[1]}-{m[2]}-{m[3]}T{m[4]}:{m[5]}:{m[6] or '00'}"
+
     d, mo, y = int(m[1]), int(m[2]), int(m[3])
     return f"{y:04d}-{mo:02d}-{d:02d}T{int(m[4]):02d}:{int(m[5]):02d}:{m[6] or '00'}"
 
 
-def _report_stage(text: str) -> str:
-    if re.search(r"первичн", text, re.I):
-        return "primary"
-    if re.search(r"заверш|финальн|уточнённ|уточненн", text, re.I):
-        return "final" if re.search(r"заверш|финальн", text, re.I) else "clarified"
-    return "unknown"
+def _facility(text: str) -> str | None:
+    facility_re = re.compile(
+        r"\b(?i:ПС)[ \t]+(?:\d+[ \t]*(?i:кВ)[ \t]+)?"
+        r"(?:«([^»\n]+)»|([А-ЯЁA-Z][\w-]*(?:[ \t]+[А-ЯЁA-Z][\w-]*)*))"
+    )
 
+    m = facility_re.search(text)
 
-def _event_type(text: str) -> str:
-    if re.search(r"короткое\s+замыкан|КЗ\b|к\.з\.", text, re.I):
-        return "short_circuit"
-    return "unknown"
-
-
-def _fault(text: str) -> dict | None:
-    m = re.search(r"(?:произошло\s+)?(?:короткое\s+замыкан\w+|перекрыти\w+|обрыв\w+|повреждени\w+|пробо\w+)[^.\n]{0,120}", text, re.I)
     if not m:
         return None
-    description = m.group(0).strip()
-    phases = [g for g in re.findall(r"фаз[аыи]?\s*[«\"']?\s*([ABC])|ф\.\s*[«\"']?\s*([ABC])", text, re.I) for g in g if g]
-    if not phases:
-        phases = list({c for c in re.findall(r"\b([ABC])\b", text) if c in "ABC"})
-    ground = bool(_GROUND_RE.search(text))
-    return {"description": description, "faulted_phases": phases, "ground_involved": ground}
+    return "подстанция (ПС) " + (m.group(1) or m.group(2)).strip()
 
 
 def _summary(text: str) -> str | None:
+    summary_hint_re = re.compile(r"отключ|сработа|АПВ|защит", re.I)
+
     lines = [line.strip() for line in text.splitlines() if len(line.strip()) > 60]
+
     if not lines:
         lines = [line.strip() for line in text.splitlines() if line.strip()]
+
     for line in lines:
-        if re.search(r"отключ|сработа|АПВ|защит", line, re.I):
+        if summary_hint_re.search(line):
             return line
     return lines[0] if lines else None
 
 
-def _voltage_levels(text: str) -> list[int]:
-    return sorted({int(v) for v in _KV_RE.findall(text)}, reverse=True)
+def _fault(text: str) -> dict | None:
+    fault_desc_re = re.compile(
+        r"(?:произошло\s+)?(?:короткое\s+замыкан\w+|перекрыти\w+|обрыв\w+|повреждени\w+|\bпробо(?:й|я|е|ем|и|ев)\b)[^.\n]{0,120}",
+        re.I,
+    )
+    phases_re = re.compile(r"фаз[аыи]?\s*[«\"']?\s*([ABC])|ф\.\s*[«\"']?\s*([ABC])", re.I)
+    lone_phase_re = re.compile(r"\b([ABC])\b")
+    ground_re = re.compile(r"на\s+землю|замыкан\w+\s+на\s+землю|земл\w+\s+замыкан", re.I)
 
+    m = fault_desc_re.search(text)
 
-def _facility(text: str) -> str | None:
-    m = _FACILITY_RE.search(text)
     if not m:
         return None
-    name = m.group(2).strip()
-    # trim trailing fragments
-    name = re.sub(r"\s+на\s+.+$", "", name)
-    return ("подстанция (ПС) " + name) if name else None
+
+    description = m.group(0).strip()
+    phases = [g for g in phases_re.findall(text) for g in g if g]
+
+    if not phases:
+        phases = list({c for c in lone_phase_re.findall(text) if c in "ABC"})
+
+    ground = bool(ground_re.search(text))
+    return {"description": description, "faulted_phases": phases, "ground_involved": ground}
 
 
-def parse_baseline(chunks, source_file_id: str, incident_id: str) -> dict:
-    text = _chunks_text(chunks)
+def _report_stage(text: str) -> str:
+    primary_re = re.compile(r"первичн", re.I)
+    final_clarified_re = re.compile(r"заверш|финальн|уточнённ|уточненн", re.I)
+    final_re = re.compile(r"заверш|финальн", re.I)
+
+    if primary_re.search(text):
+        return "primary"
+    if final_clarified_re.search(text):
+        return "final" if final_re.search(text) else "clarified"
+    return "unknown"
+
+
+def _event_type(text: str) -> str:
+    short_circuit_re = re.compile(r"короткое\s+замыкан|КЗ\b|к\.з\.", re.I)
+
+    if short_circuit_re.search(text):
+        return "short_circuit"
+    return "unknown"
+
+
+def _voltage_levels(text: str) -> list[int]:
+    kv_re = re.compile(r"(\d{2,3})\s*кВ")
+    return sorted({int(v) for v in kv_re.findall(text)}, reverse=True)
+
+
+def predict(chunks, source_file_id: str, incident_id: str) -> dict:
+    sources = [(chunk, body) for chunk in chunks if (body := _body(chunk))]
+    text = "\n".join(body for _, body in sources)
 
     occurred = _occurred_at(text)
-    facility = _facility(text)
+    facility = next((name for _, body in sources if (name := _facility(body))), None)
     summary = _summary(text)
     fault = _fault(text)
     stage = _report_stage(text)
@@ -97,15 +132,28 @@ def parse_baseline(chunks, source_file_id: str, incident_id: str) -> dict:
         "recommendations": [],
     }
 
-    # evidence for the fields we managed to populate
+    # Bind facts to their source before normalisation loses the original spelling.
     evidence = []
-    for path, value in [("/occurred_at", occurred), ("/observations/0/facility", facility),
-                        ("/observations/0/event_summary", summary)]:
-        if not value:
-            continue
-        chunk = _find_chunk(chunks, value, occurred)
-        if chunk:
-            evidence.append({"field_paths": [path], "chunk": chunk.to_dict()})
+    cited = set()
+
+    for chunk, body in sources:
+        paths = []
+        if occurred and _occurred_at(body) == occurred:
+            paths.append("/occurred_at")
+        if facility and _facility(body) == facility:
+            paths.append("/observations/0/facility")
+        if summary and summary in body:
+            paths.append("/observations/0/event_summary")
+        if fault and fault["description"] in body:
+            paths.append("/fault/description")
+        if etype != "unknown" and _event_type(body) == etype:
+            paths.append("/event_type")
+        if stage != "unknown" and _report_stage(body) == stage:
+            paths.append("/report_stage")
+        paths = [path for path in paths if path not in cited]
+        if paths:
+            cited.update(paths)
+            evidence.append({"field_paths": paths, "chunk": chunk.to_dict()})
 
     return {
         "schema_version": "1.0",
@@ -119,11 +167,3 @@ def parse_baseline(chunks, source_file_id: str, incident_id: str) -> dict:
         "warnings": [],
         "evidence": evidence,
     }
-
-
-def _find_chunk(chunks, *needles):
-    for c in chunks:
-        low = c.text.lower()
-        if any(n and str(n).lower() in low for n in needles):
-            return c
-    return None

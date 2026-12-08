@@ -1,4 +1,59 @@
-from qa.baseline import build_response
+from qa import baseline, build_response, v2
+from qa.retrieve import RecordingIndex, index_records
+from qa.v2 import _response
+
+
+def _record(incident_id, text):
+    chunk = {"source_file_id": f"{incident_id}.docx", "section": "Report", "page": 1, "text": text}
+    evidence = {"chunk": chunk, "field_paths": ["/observations/0/event_summary"]}
+    return {"incident_id": incident_id, "evidence": [evidence]}
+
+
+def test_baseline_searches_document_text_with_no_id_boost(monkeypatch):
+    index, records = index_records([
+        _record("INC-1", "Проведён осмотр оборудования."),
+        _record("INC-2", "Обнаружена утечка теплоносителя."),
+    ])
+
+    def complete(_system, prompt, **_kwargs):
+        assert "[INC-2]" in prompt
+        assert "[INC-1]" not in prompt
+        return '{"status":"insufficient_evidence","answer":"Данных недостаточно.","citations":[]}'
+
+    def hybrid_search(*_args, **_kwargs):
+        raise AssertionError("Baseline must bypass hybrid search")
+
+    monkeypatch.setattr(index, "search", hybrid_search)
+    monkeypatch.setattr(baseline, "complete", complete)
+    recording_index = RecordingIndex(index)
+    baseline.answer("Утечка теплоносителя в INC-1?", recording_index, records, top_k=1)
+    assert recording_index.ranked(1) == ["INC-2"]
+
+
+def test_v2_orders_evidence_and_resolves_only_known_ids(monkeypatch):
+    record = _record("INC-3", "Первичный осмотр без замечаний.")
+    relevant = _record("INC-3", "После ремонта насос перезапущен.")["evidence"][0]
+    record["evidence"].append(relevant)
+    index, records = index_records([record])
+
+    def complete(_system, prompt, **kwargs):
+        if kwargs["system_version"] == v2.REFORMULATE_VERSION:
+            return '[]'
+        assert prompt.index("После ремонта насос перезапущен.") < prompt.index("Первичный осмотр")
+        return '{"status":"answered","answer":"Насос перезапущен.","citation_ids":["E1","E999","E1",1]}'
+
+    monkeypatch.setattr(v2, "complete", complete)
+    response = v2.answer("Что стало с насосом?", index, records)
+    assert response["citations"] == [{"incident_id": "INC-3", "evidence": relevant}]
+
+
+def test_v2_requires_a_citation_from_retrieval():
+    raw = '{"status":"answered","answer":"Насос перезапущен.","citation_ids":["E999"]}'
+    response = _response(raw, {})
+    assert response["status"] == "insufficient_evidence"
+    assert response["answer"]
+    assert response["citations"] == []
+
 
 EVIDENCE = {"field_paths": ["/observations/0/event_summary"],
             "chunk": {"source_file_id": "a.docx", "section": "s", "page": 1, "text": "текст"}}

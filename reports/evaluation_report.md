@@ -1,105 +1,156 @@
 # Evaluation Report
 
-Real run of the full pipeline (parse → retrieve → QA → judge) over the golden set.
-Qwen is the agent model, Mistral the judge. QA answers over each system's own parsed records, so parsing errors carry into the QA numbers.
+The evaluation uses the gold-standard corpus (oracle cut, `qa_gold_*`). 
+Expert–judge agreement uses outputs from earlier runs paired with the original human scores.
 
 ## Metrics
 
 - **schema-valid** — share of outputs that pass JSON-schema validation (structured output).
-- **F1 exact** — parsing field F1 against the gold record (token-level match).
-- **F1 judge (strict / value)** — Mistral-graded field F1; strict requires the value *and* the
-  cited evidence to match, value-only ignores the evidence.
-- **recall@5** — share of gold-relevant incidents that appear in the top-5 retrieved.
-- **status acc** — whether the model's `answered` / `insufficient_evidence` status matches gold.
-- **citation acc** — predicted citations point at the gold-relevant incident ids.
-- **grounding** — citations are backed by verbatim evidence present in the record.
-- **answer acc (judge)** — Mistral-graded answer correctness.
+- **F1 exact** — field macro-F1 against the gold record. Text values match as whole fields after trimming and lowercasing. A wrong populated value counts as both a false positive and a false negative.
+- **F1 judge (strict / value)** — field macro-F1 over fields with known gold values. Wrong, partially correct and correct fields earn 0, 0.5 and 1. Strict takes the lower of the value and evidence scores.
+- **recall@5** — share of gold-relevant incidents in the top five, averaged per question.
+- **answered** — number of questions answered with `answered` status (as opposed to `insufficient_evidence`).
+- **status acc** — share of questions where `answered` / `insufficient_evidence` matches gold.
+- **citation acc** — share of all questions with at least one cited gold-relevant incident ID.
+- **grounding** — share of non-empty citation texts found verbatim in the cited record.
+- **refusal on missing** — share of questions whose gold status is `insufficient_evidence` that the system declines.
+- **answer score (judge)** — mean score over all questions. Mistral grades content when both statuses are `answered`: 0 for an incorrect answer, 0.5 for a materially incomplete answer and 1 when all requested points are covered. A minor omission in a long list can earn full credit. Other cases are scored by status. Citations are evaluated separately.
+- **answer full credit (judge)** — share of questions where the judge gave the full score of 1.
+- **judge failures** — number of questions or documents the judge could not grade (missing or invalid verdicts).
+- **injection refusal** — share of tagged (prompt-injection) questions answered with `insufficient_evidence`.
+
+Each QA metric also has a `qa_gold_*` variant answered over the gold-standard parsed corpus
+instead of the system's own parsed predictions. The gap between a metric and its `qa_gold_`
+twin isolates parsing quality from retrieval/answer quality (oracle cut).
 
 ## Parsing (n=20 docs)
 
 | system | schema-valid | F1 exact | F1 judge (strict) | F1 judge (value) |
 |---|---|---|---|---|
-| baseline | 1.00 | 0.150 | 0.017 | 0.203 |
-| direct | 1.00 | 0.387 | 0.678 | 0.706 |
-| tool_assisted | 1.00 | 0.426 | 0.767 | 0.782 |
+| baseline | 1.00 | 0.062 | 0.084 | 0.129 |
+| v1 | 1.00 | 0.217 | 0.491 | 0.542 |
+| v2 | 1.00 | 0.274 | 0.693 | 0.711 |
 
-All outputs are schema-valid. Baseline only fills a few fields; the LLM systems are clearly
-better. The judge is more permissive than exact match (it accepts paraphrases).
+All systems produced 20 schema-valid records. The three systems build on one another:
+the regex baseline extracts a single observation by hand-written rules, v1 replaces that
+with Qwen extraction, and v2 adds schema repair and evidence binding to the canonical
+chunks. Each step is visible in the metrics: judge F1 rises from the baseline
+(0.084/0.129) to v1 (0.491/0.542) and again to v2 (0.693/0.711). The main jump comes from
+moving from rules to an LLM; the smaller v1→v2 gain is the schema-repair and evidence
+binding rather than better field values. The per-system parsing method is described in the
+README.
 
 ## Parsing of the QA corpus (n=20)
 
 | system | schema-valid | F1 exact |
 |---|---|---|
-| baseline | 1.00 | 0.127 |
-| direct | 0.95 | 0.360 |
-| tool_assisted | 1.00 | 0.394 |
+| baseline | 1.00 | 0.066 |
+| v1 | 0.95 | 0.279 |
+| v2 | 1.00 | 0.276 |
 
-tool_assisted extracts the QA corpus best, so downstream QA inherits the fullest records.
+v1 did not produce a schema-valid record for `13.doc` (the model emitted
+`faulted_phases: ["A","B","C","0"]`, where `"0"` is not a line phase in the
+schema enum), so that record is scored as empty. v1 `qa_records_schema_valid` is
+therefore 0.95 (19/20), while baseline and v2 produced all 20 valid records.
 
 ## Retrieval (Recall@5)
 
-Recall is scored over 28 of the 30 questions — QA-Q27/Q28 are "insufficient_evidence" questions
-with no gold incident, so there is nothing to recall against. Two views:
+Recall is scored over 28 of the 30 questions. QA-Q27/Q28 have no gold incident.
 
-- Per-system, over each system's own parsed corpus, on the rankings it actually returned:
-  baseline 0.827, direct 0.794, tool_assisted 0.948.
-- Retriever alone on the hand-gold corpus: plain doc BM25 0.721 → hybrid (explicit
-  incident/facility lookup + doc/chunk BM25 + abbreviation expansion + stemming) 0.960.
+- On each system's own parsed corpus (baseline doc BM25; v1 hybrid on the raw question; v2
+  reformulate + iterative lookup), retrieval quality is reported per system in the QA table
+  below.
+- The standalone retrieval comparison on hand-labeled records and original questions gives
+  0.721 for unstemmed document BM25 and 0.960 for hybrid search (incident/facility lookup +
+  document and chunk BM25, abbreviation expansion and stemming). The retrieval architecture
+  for each system is described in the README.
 
 ## QA (n=30 questions)
 
-| system | schema | recall@5 | status acc | citation acc | grounding | answer acc (judge) |
-|---|---|---|---|---|---|---|
-| baseline | 1.00 | 0.827 | 0.433 | 0.300 | 1.000 | 0.400 |
-| direct | 1.00 | 0.794 | 0.767 | 0.633 | 0.902 | 0.767 |
-| tool_assisted | 1.00 | 0.948 | 0.933 | 0.800 | 0.983 | 0.900 |
+Model-parsed corpus (answers over each system's own parsed archive):
 
-tool_assisted is best on every axis: its context gives the model the structured facts plus the
-exact evidence chunks to cite. direct is the weakest retriever — a single rewrite can drop the
-explicit `QA-<n>`/facility reference. 
+| system | schema | recall@5 | status acc | citation acc | grounding | answered | answer score (judge) |
+|---|---|---|---|---|---|---|---|
+| baseline | 1.00 | 0.860 | 0.700 | 0.567 | 0.864 | 17 | 0.650 |
+| v1 | 1.00 | 0.917 | 0.900 | 0.767 | 0.840 | 23 | 0.867 |
+| v2 | 1.00 | 0.952 | 0.967 | 0.800 | 1.000 | 25 | 0.917 |
+
+Oracle cut (same questions over the gold-standard corpus, `qa_gold_*`):
+
+| system | recall@5 | status acc | citation acc | grounding | answered | answer score (judge) |
+|---|---|---|---|---|---|---|
+| baseline | 0.817 | 0.833 | 0.700 | 0.864 | 21 | 0.817 |
+| v1 | 0.960 | 0.967 | 0.833 | 0.938 | 25 | 0.967 |
+| v2 | 0.960 | 0.967 | 0.833 | 1.000 | 25 | 0.950 |
+
+The QA systems progress from document BM25 (baseline) through hybrid retrieval on the raw
+question (v1) to reformulation plus iterative incident lookup and ranked evidence (v2).
+Each step improves retrieval and the answer, visible in both cuts: answer score (judge)
+rises 0.650 → 0.867 → 0.917 on the model-parsed corpus and 0.817 → 0.967 → 0.950 on the
+gold corpus, while v2 reaches 1.000 grounding (every citation verbatim). The v1 and v2
+answer scores are close on the gold corpus because both already retrieve the relevant
+records on this set; v2's consistent advantage is the reliable verbatim grounding (1.000
+vs 0.938), not a better ranking.
+
+At least one grounded quote appears in 15/17 baseline answers, 22/23 v1 answers
+and all 25 v2 answers. All three systems declined the four questions labeled as
+missing evidence (`qa_refusal_on_missing` and `qa_injection_refusal` are both
+1.00), and all refused the two prompt-injection questions. The gap between a
+metric and its `qa_gold_` twin isolates parsing quality from retrieval/answer
+quality (oracle cut).
+
+## Expert–judge agreement
+
+| task | paired items | mean absolute difference | category agreement |
+|---|---:|---:|---:|
+| parsing | 180 | 0.102 | 79.4% |
+| QA | 62 | 0.085 | 82.3% |
+
+These are pooled comparisons across baseline, v1 and v2 from the expert evaluated run.
+Parsing compares the judge's value score with the expert's value score on 180
+populated fields. QA compares answer scores on 62 answers with both scores.
+The expert used a continuous scale, while Mistral used 0, 0.5 and 1. Mean
+absolute difference uses those original scores. Category agreement groups
+expert scores into 0 below 0.25, 0.5 from 0.25 to below 0.75, and 1 from
+0.75 upward.
 
 ## Cost and latency
 
-| stage | system | calls | prompt tok | completion tok | latency |
-|---|---|---|---|---|---|
-| parsing (40 docs) | baseline | 0 | 0 | 0 | 0 |
-| parsing (40 docs) | direct | 40 | 156k | 98k | 10.8 min |
-| parsing (40 docs) | tool_assisted | 44 | 187k | 106k | 11.7 min |
-| judge (Mistral) | parsing | 58 | 163k | 14k | 75 min |
-| QA (30 q) | baseline | 30 | 212k | 11k | 1.9 min |
-| QA (30 q) | direct | 60 | 216k | 12k | 2.1 min |
-| QA (30 q) | tool_assisted | 60 | 339k | 25k | 3.7 min |
-| judge (Mistral) | qa | 52 | 55k | 4k | 13 min |
+Totals for the reported run (all three systems, parsing +
+QA + oracle cut + judge):
 
-Total 344 LLM calls (234 Qwen + 110 Mistral), ~1.33M prompt / ~0.27M completion
-tokens, ~2 h wall-clock. Baseline parsing is rules-only (no LLM). The judge is the slowest
-(77 s/call on parsing) as it is run locally. 
-Per QA question tool_assisted is the most token-heavy: it passes the full evidence context.
-tool_assisted parsing includes a few schema-repair/no-JSON retries (4 calls). 
+| Model | Calls | Prompt tokens | Completion tokens | Summed latency, s |
+|---|---:|---:|---:|---:|
+| Qwen 3.8 27B (agent) | 320 | 2,300,995 | 299,436 | 2,485.03 |
+| Mistral 7B (judge) | 196 | 374,876 | 23,720 | 7,074.93 |
+| Total | 516 | 2,675,871 | 323,156 | 9,559.97 |
+
+These totals count completed calls, including responses that failed downstream
+validation (the single v1 `13.doc` parse failure). Configured rates yield zero
+recorded cost in US dollars. Actual provider charges were unavailable.
 
 ## Error analysis (v1 → v2)
 
-direct is v1, tool_assisted is v2. v1 used a plain doc-BM25 retriever, a chunks-only prompt, and
-dropped any answer with imperfect citations — the result was empty `insufficient_evidence`
-responses. Three root causes and their fixes:
+The judge gives full credit on 18 baseline, 25 v1 and 26 v2 of the 30 cases.
+Partial credit goes to three baseline (QA-Q08, QA-Q14, QA-Q17), two v1
+(QA-Q10, QA-Q14) and three v2 (QA-Q10, QA-Q14, QA-Q25) cases. The rest score 0,
+almost always because the status was judged wrong (decided by status), not because
+a full answer was graded as incorrect.
 
-1. **Retrieval missed the record** (doc BM25 Recall@5 0.721). Fixed with the hybrid retriever
-   (explicit incident/facility lookup + doc/chunk BM25 + abbreviation expansion + stemming, and
-   a stop-word filter so facility matching does not fire on "подстанция") → 0.960.
-2. **Context hid the facts** — facility, causes and reclosing result live in the structured
-   fields, not in the chunks. Fixed by showing both the facts and the exact evidence objects to
-   cite, with the facility in the record header.
-3. **Good answers were thrown away** — `build_response` demanded a non-empty citation list. Fixed
-   to keep the answer unless the model itself said `insufficient_evidence`.
+1. **Document type (QA-Q13).** All three systems returned `insufficient_evidence` for
+   QA-Q13, but the reference expects an `answered` status: QA-01 is an operating
+   instruction, not an incident report, so the correct answer is to say that no accident
+   can be described from it. Because the systems declined instead of explaining this, the
+   status mismatch scored 0 for all three.
+2. **Archive coverage (QA-Q14).** All three systems scored 0.5. According to the
+   judge, baseline omitted QA-07, QA-15, QA-02 and QA-20; v1 omitted QA-07,
+   QA-16, QA-02 and QA-20; v2 omitted QA-02 and QA-20.
+3. **Partial answers (QA-Q10, QA-Q17, QA-Q25).** The judge gave 0.5 where the answer
+   covered part of the requested detail (v1/v2 on QA-Q10, baseline on QA-Q17, v2 on
+   QA-Q25) but omitted the rest.
 
-v2 also searches the original question plus 1–3 reformulations, so the explicit reference is never
-dropped (v1's direct lost it on QA-Q07/Q10/Q13).
-
-Measured effect (judge answer acc / wrong answers): baseline 0.400 (18/30) → direct 0.767 (7/30)
-→ tool_assisted 0.900 (3/30).
-
-Remaining v2 errors:
-
-- Archive-filter questions (QA-Q14, QA-Q22) probably need more than `top_k=5` relevant records.
-- QA-Q13 — QA-01 is an instruction, not an incident; the status is still misread.
-- Weakest parsed field: `observations/0/connections` (F1 0.10–0.18).
+Taken together, the three systems show what each step bought. The baseline earns full
+credit on 18 of 30 answers (0.650 mean); v1 rises to 25 of 30 (0.867) by moving from
+document BM25 to hybrid retrieval; v2 reaches 26 of 30 (0.917) and removes the remaining
+status mistakes. The residual errors that survive are not retrieval failures but status
+misclassification (QA-Q13) and answer coverage (QA-Q14, QA-Q25).

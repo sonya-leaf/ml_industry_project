@@ -1,27 +1,25 @@
-# Project paths, versions, eval settings and model pricing. Non-secret only; secrets go in .env.
+# Project settings. Non-secret only; secrets go in .env.
+# Paths are repo-relative constants in utils.repo_path; only tunable model settings live here.
 
-paths:
-  data: data
-  schemas: schemas
-  out: out
-  reports: reports
-
-versions:
-  schema: "1.0"      # IncidentRecord / QAResponse schema version
-  dict: v1           # abbreviations.csv version
-
-# eval settings (extend as needed)
-eval:
-  top_k: 5
-
-# Model pricing (USD per 1M tokens) for cost reporting in logs/trace.py.
-# Keys are the exact model strings from llm.py (DEFAULT_MODEL) and llm_judge.py (JUDGE_MODEL).
-# Fill in real provider prices; a local Ollama judge is effectively free. A model without an
-# entry reports cost = 0.
-pricing:
-  "qwen3.8-27b":
+# Agent and judge model names plus their call settings. per_1m_in / per_1m_out (USD per 1M
+# tokens) feed cost reporting in logs/trace.py, keyed by models.*.name. Fill in real provider
+# prices; a local Ollama judge and the free course Qwen model are effectively free (0).
+models:
+  agent:
+    name: qwen3.8-27b
+    timeout_s: 60
+    max_retries: 3
+    max_tokens: 8192
+    temperature: 0.0
     per_1m_in: 0.0
     per_1m_out: 0.0
-  "mistral:7b-instruct-v0.3-q5_K_M":
+  judge:
+    name: mistral:7b-instruct-v0.3-q5_K_M
+    timeout_s: 600
+    max_retries: 2
+    num_ctx: 16384
+    max_tokens: 4096
+    temperature: 0.0
+    seed: 0
     per_1m_in: 0.0
     per_1m_out: 0.0

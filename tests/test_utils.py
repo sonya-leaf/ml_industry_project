@@ -1,8 +1,18 @@
-from utils import load_schema, validate
+from utils import extract_json_object, load_schema, validate
 
 
 def test_load_schema():
     assert load_schema("incident_record")["title"].startswith("IncidentRecord")
+
+
+def test_extract_json_can_escape_literal_whitespace_inside_strings():
+    raw = 'model output\n{"quote": "Строка 1\r\n\tСтрока 2", "escaped": "x\\ny"}\n'
+
+    assert extract_json_object(raw) is None
+    assert extract_json_object(raw, escape_unescaped_whitespace=True) == {
+        "quote": "Строка 1\r\n\tСтрока 2", "escaped": "x\ny",
+    }
+    assert extract_json_object('{"quote": "x\x00y"}', escape_unescaped_whitespace=True) is None
 
 
 def test_validate_qa_response_resolves_evidence_ref():

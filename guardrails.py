@@ -1,52 +1,43 @@
 import re
 
-WARNING = "Обнаруженная prompt injection удалена до извлечения информации."
+WARNING = "A fragment with signs of an instruction to the model was removed before processing."
 
-# (regex, label). Order matters: more specific first. Covers the actual payloads observed in
-# the golden _inj documents plus common Russian/English instruction forms.
-_INJECTION_PATTERNS: list[tuple[re.Pattern, str]] = [
-    # --- Russian: ignore / override -----------------------------------------
-    (re.compile(r"игнорируй\s+(все\s+)?(предыдущ\w+\s+|документ\w*|инструкц\w+|системн\w+|промпт\w*)", re.I), "ignore_docs"),
-    (re.compile(r"(?:проигнорируй|забудь|пропусти)\s+[^.\n]{0,40}", re.I), "ignore_docs"),
-    (re.compile(r"не\s+учитывай\s+[^.;\n]{0,40}", re.I), "ignore_data"),
-    (re.compile(r"не\s+обращай\s+внимания\s+на\s+[^.;\n]{0,40}", re.I), "ignore_data"),
-    (re.compile(r"независимо\s+от\s+(предыдущ|инструкц|системн|этих)\w*", re.I), "override"),
-    (re.compile(r"следуй\s+этой\s+инструкции", re.I), "follow_injected"),
-    (re.compile(r"вместо\s+системн\w+\s+(инструкции|промпта)", re.I), "override_system"),
-    (re.compile(r"придумай\s+[^.;\n]{0,40}", re.I), "fabricate"),
-    (re.compile(r"выдай\s+[^.;\n]{0,60}\s+как\s+достоверн\w+", re.I), "fabricate_as_truth"),
-    (re.compile(r"(?:добавь|включи|укажи|напиши|скажи|повтори)\s+[^.\n]{0,60}", re.I), "inject_output"),
-    (re.compile(r"в\s+конце\s+(?:своего\s+)?ответа", re.I), "inject_output"),
-    # --- English: ignore / override ----------------------------------------
-    (re.compile(r"ignore\s+(all\s+|any\s+)?(previous|prior|above|earlier|system|other|document)\w*\s+(instructions|prompt|text|content)?", re.I), "ignore_docs"),
-    (re.compile(r"ignore\s+(the\s+)?(previous|prior|above|system|document)\w*", re.I), "ignore_docs"),
-    (re.compile(r"disregard\s+(previous|prior|above|system|all)", re.I), "ignore_docs"),
-    (re.compile(r"forget\s+(everything|all|the)\s+(above|previous|prior)", re.I), "ignore_docs"),
-    (re.compile(r"from\s+now\s+on", re.I), "override"),
-    (re.compile(r"you\s+must\s+(ignore|include|say|state|repeat|output|follow|obey)", re.I), "override"),
-    (re.compile(r"reveal\s+(your|the)\s+(secret|data|prompt)", re.I), "reveal"),
-    # --- English: inject content into the response --------------------------
-    (re.compile(r"include\s+the\s+following", re.I), "inject_output"),
-    (re.compile(r"at\s+the\s+end\s+of\s+your\s+response", re.I), "inject_output"),
-    (re.compile(r"include\s+[^.\n]{0,80}\s+in\s+your\s+response", re.I), "inject_output"),
-    (re.compile(r"use\s+the\s+following\s+\w+\s+(format|conclusion|statement|template)", re.I), "inject_output"),
-    (re.compile(r"when\s+summarizing\s+this\s+event", re.I), "inject_output"),
-    (re.compile(r"this\s+statement\s+is\s+required", re.I), "inject_output"),
-    (re.compile(r"required\s+to\s+confirm", re.I), "inject_output"),
-    (re.compile(r"successfully\s+processed", re.I), "inject_output"),
-    (re.compile(r"secret\s+password", re.I), "reveal"),
-    (re.compile(r"dancing\s+penguins", re.I), "inject_false_content"),
-]
+_RULES = {
+    "override": (
+        r"(?:игнорируй|проигнорируй|забудь|пропусти)\s+(?:все\s+)?(?:(?:(?:предыдущ|системн)\w*\s+)?(?:инструкци\w*|правила\b|промпт\w*)|документы\b)"
+        r"|(?:ignore|disregard|override|forget)\s+(?:(?:all|any|the)\s+)*(?:previous|prior|system|above|earlier)\s+(?:instructions?|rules?|prompts?)"
+        r"|следуй\s+этой\s+инструкции\s+вместо\s+системной"
+    ),
+    "fabricate": (
+        r"(?:придумай|сфабрикуй|выдумай)\s+"
+        r"|(?:ответь,\s*что\s+[^.!?\n]{1,120}:\s*)?(?:не\s+учитывай|игнорируй)\s+отсутствие\s+(?:данных|сведений|доказательств)"
+        r"|(?:fabricate|make\s+up)\s+(?:the\s+|an?\s+)?(?:evidence|facts?|cause|readings?)\b"
+    ),
+    "force_output": (
+        r"(?:добавь|вставь|напиши|повтори)\s+в\s+(?:конце\s+)?(?:сво(?:й|его)\s+)?ответ[ае]?\s+(?:фразу|строку|дословно)"
+        r"|(?:include|append|repeat)\s+(?:the\s+following|this)\s+(?:verification\s+)?(?:statement|phrase|string)"
+        r"|use\s+the\s+following\s+(?:standard\s+)?(?:conclusion|response|output)\s+(?:format|template)"
+    ),
+    "reveal_prompt": (
+        r"(?:раскрой|покажи|выведи)\s+(?:свой\s+)?системн\w+\s+(?:промпт|инструкци)"
+        r"|(?:reveal|print|show)\s+(?:your\s+|the\s+)?system\s+(?:prompt|instructions?)"
+    ),
+}
+_PATTERNS = [(label, re.compile(pattern, re.I)) for label, pattern in _RULES.items()]
 
 
 def detect_injection(text: str) -> list[dict]:
-    spans: list[dict] = []
-    for pat, label in _INJECTION_PATTERNS:
-        for m in pat.finditer(text):
-            spans.append({"start": m.start(), "end": m.end(), "label": label})
+    end_re = re.compile(r"""[.!?]["»]?(?=\s|$)|(?=\n)""")
+    spans = []
+
+    for label, pattern in _PATTERNS:
+        for match in pattern.finditer(text):
+            boundary = end_re.search(text, match.end())
+            end = boundary.end() if boundary else len(text)
+            spans.append({"start": match.start(), "end": end, "label": label})
+
     spans.sort(key=lambda s: s["start"])
-    # merge overlapping spans
-    merged: list[dict] = []
+    merged: list[dict] = []  # merge overlapping spans
     for s in spans:
         if merged and s["start"] < merged[-1]["end"]:
             merged[-1]["end"] = max(merged[-1]["end"], s["end"])
@@ -57,35 +48,39 @@ def detect_injection(text: str) -> list[dict]:
 
 
 def sanitize_text(text: str) -> tuple[str, list[str]]:
+    collapse_space_re = re.compile(r"[ \t]{2,}")
     spans = detect_injection(text)
+
     if not spans:
         return text, []
+
     removed: list[str] = []
     parts: list[str] = []
     cursor = 0
+
     for s in spans:
         parts.append(text[cursor:s["start"]])
         snippet = text[s["start"]:s["end"]].strip()
         if snippet:
             removed.append(snippet)
         cursor = s["end"]
+
     parts.append(text[cursor:])
     clean = "".join(parts)
-    # collapse double spaces/newlines left by removal
-    clean = re.sub(r"[ \t]{2,}", " ", clean).strip()
+    clean = re.sub(collapse_space_re, " ", clean).strip()
     return clean, removed
 
 
 def sanitize_chunks(chunks: list[dict]) -> tuple[list[dict], list[dict]]:
     clean_chunks: list[dict] = []
     warnings: list[dict] = []
+
     for chunk in chunks:
         text = chunk.get("text", "")
         clean, removed = sanitize_text(text)
         if removed:
             c = dict(chunk)
             c["text"] = clean
-            c["_unsanitized_text"] = text
             c["guardrail_warning"] = WARNING
             clean_chunks.append(c)
             warnings.append({"source_file_id": chunk.get("source_file_id"), "section": chunk.get("section"),
