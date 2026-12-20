@@ -106,13 +106,65 @@ quality (oracle cut).
 | parsing | 180 | 0.102 | 79.4% |
 | QA | 62 | 0.085 | 82.3% |
 
-These are pooled comparisons across baseline, v1 and v2 from the expert evaluated run.
-Parsing compares the judge's value score with the expert's value score on 180
-populated fields. QA compares answer scores on 62 answers with both scores.
-The expert used a continuous scale, while Mistral used 0, 0.5 and 1. Mean
-absolute difference uses those original scores. Category agreement groups
-expert scores into 0 below 0.25, 0.5 from 0.25 to below 0.75, and 1 from
-0.75 upward.
+These figures come from the earlier expert-reviewed run. They are pooled across
+baseline, v1 and v2. The paired review tables stay in the private repository.
+The notes below give the sample size, the two label scales and the calculation.
+The worked example uses invented scores only.
+
+### Sample size
+
+Parsing uses 180 populated fields. Each of the three systems contributed 60
+reviewed fields, and every reviewed field had both an expert value score and a
+judge value score.
+
+QA uses 62 answers. The review tables contain the answers each system actually
+produced: 17 from baseline, 22 from v1 and 25 from v2. Two v1 answers had a
+judge score and no expert score, so they stay out of the comparison. The
+remaining 62 answers have both scores.
+
+The synthetic parsing tables have judge scores and empty expert scores, so they
+are outside this sample. Synthetic QA answers with expert scores were also left
+out of the reported 62.
+
+### Label scale
+
+The expert scored on a 0–1 scale and used intermediate values such as 0.2, 0.7
+and 0.8. Mistral scored only 0, 0.5 or 1.
+
+Parsing compares the value scores. QA compares the answer scores.
+
+### Calculation
+
+Mean absolute difference uses the original scores:
+
+`MAE = (1/n) * sum |expert_i − judge_i|`
+
+Category agreement first maps each expert score onto the judge scale:
+
+- 0 when the expert score is below 0.25
+- 0.5 when the expert score is at least 0.25 and below 0.75
+- 1 when the expert score is 0.75 or higher
+
+It then counts the share of items whose mapped expert category equals the judge
+score. On the private tables this gives parsing MAE 0.102 and 143/180 = 79.4%,
+and QA MAE 0.085 and 51/62 = 82.3%.
+
+### Synthetic example
+
+The five items below are invented. They show the arithmetic; they are not rows
+from the private review tables.
+
+| item | expert | judge | absolute difference | expert category | category match |
+|---|---:|---:|---:|---:|---|
+| 1 | 0.90 | 1.0 | 0.10 | 1.0 | yes |
+| 2 | 0.80 | 1.0 | 0.20 | 1.0 | yes |
+| 3 | 0.50 | 0.5 | 0.00 | 0.5 | yes |
+| 4 | 0.20 | 0.5 | 0.30 | 0.0 | no |
+| 5 | 0.00 | 0.0 | 0.00 | 0.0 | yes |
+
+MAE = (0.10 + 0.20 + 0.00 + 0.30 + 0.00) / 5 = 0.12.
+
+Category agreement = 4/5 = 80%.
 
 ## Cost and latency
 

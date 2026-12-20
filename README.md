@@ -316,7 +316,7 @@ python -c "from logs.trace import report; print(report())"
 ## Reports
 
 - `reports/evaluation_report.md` — results from the golden-set run (parsing, retrieval, QA,
-  cost/latency, error analysis).
+  expert–judge agreement, cost/latency, error analysis).
 - `reports/threat_model.md` — safety analysis.
 
 ## Limitations
@@ -336,6 +336,8 @@ Honest boundaries of the implementation, for context when reading the metrics in
 - **Cost is unknown.** Provider rates are not filled in `config/config.yaml`, so recorded
   cost is 0 USD. Latency and token usage are exact; the price is not. Actual charges were
   unavailable to us.
-- **Judge agreement is measured not on the most recent outputs.** The expert-vs-Mistral
+- **Judge agreement is measured on earlier outputs.** The expert-vs-Mistral
   agreement table uses the November predictions and human scores; it describes agreement
-  on those subsets, not on the reported December run. The judge has not changed since then though.
+  on those subsets, not on the reported December run. The sample size, label scales and
+  calculation, with a synthetic example, are in `reports/evaluation_report.md`. The judge
+  has not changed since then.
