@@ -160,9 +160,9 @@ The two LLM versions are compared against the baseline. Retrieval is evaluated s
 **The tools.** The system uses three read-only tools, defined in `tools.py`:
 `lookup_abbreviation` (expand a domain abbreviation), `query_incidents` (a structured-data
 query: BM25 retrieval over the incident index with forced incident/facility lookup) and
-`get_document_chunks` (fetch the original source chunks of a record). They have explicit,
-typed contracts: each declares its input and return shape, and two of them touch structured
-data.
+`get_document_chunks` (fetch the original source chunks of a record). Inputs, output
+fields and failure cases are listed in `reports/tools.md`. Two of the tools touch
+structured data.
 
 **Why a workflow, not an agent.** The QA pipeline calls these tools in a fixed order — expand
 abbreviations, retrieve candidates, read the evidence — and the model reasons over the results
@@ -318,6 +318,7 @@ python -c "from logs.trace import report; print(report())"
 - `reports/evaluation_report.md` — results from the golden-set run (parsing, retrieval, QA,
   expert–judge agreement, cost/latency, error analysis).
 - `reports/threat_model.md` — safety analysis.
+- `reports/tools.md` — inputs, output fields and failure cases for the three tools.
 
 ## Limitations
 
