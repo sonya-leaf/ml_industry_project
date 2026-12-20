@@ -99,6 +99,29 @@ missing evidence (`qa_refusal_on_missing` and `qa_injection_refusal` are both
 metric and its `qa_gold_` twin isolates parsing quality from retrieval/answer
 quality (oracle cut).
 
+## Citation support: manual sample
+
+Grounding checks whether a citation is verbatim in the cited record. It does
+not check whether that quote supports the answer claim. This section is the
+manual check of claim support for v1 and v2.
+
+The sample uses the public synthetic questions and the stored v1 and v2
+answers on that set. The checkable items, with each answer and citation, are
+in `reports/citation_support_sample.md`. A reviewer marks each citation
+`support`, `partial` or `none`, then marks whether the answer is fully
+supported by its citations. The blanks below stay empty until that review is
+done.
+
+| system | answered items checked | citations checked | support | partial | none | answers fully supported |
+|---|---:|---:|---:|---:|---:|---:|
+| v1 | ______ | ______ | ______ | ______ | ______ | ______ |
+| v2 | ______ | ______ | ______ | ______ | ______ | ______ |
+
+v1 versus v2: ______
+
+Reviewer: ______  
+Date: ______
+
 ## Expert–judge agreement
 
 | task | paired items | mean absolute difference | category agreement |
