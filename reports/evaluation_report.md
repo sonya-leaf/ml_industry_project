@@ -201,8 +201,18 @@ QA + oracle cut + judge):
 | Total | 516 | 2,675,871 | 323,156 | 9,559.97 |
 
 These totals count completed calls, including responses that failed downstream
-validation (the single v1 `13.doc` parse failure). Configured rates yield zero
-recorded cost in US dollars. Actual provider charges were unavailable.
+validation (the single v1 `13.doc` parse failure).
+
+Recorded cost is $0 because the course Qwen endpoint was free, the judge ran
+locally, so the config rates are 0. Token usage is exact: in total for both
+models it's 2,999,027 tokens (breakdowns for input and output tokens are present
+in the repo). If the same reported run had been billed at Alibaba’s Singapore
+list price for Qwen 3.8 27B ($0.50 input / $3.00 output per million tokens),
+the agent model cost would be about $2.05. Adding Mistral’s public API price
+for the judge would add about $0.10 ($0.25 / 1M input / $0.25 / 1M output).
+So in total we'd spend $2.15. We rounded it up as the highest possible cost
+with all possible failures and retries, so "about $3" is a rounded estimate
+in the worst case.
 
 ## Error analysis (v1 → v2)
 

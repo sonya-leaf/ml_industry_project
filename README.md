@@ -185,9 +185,11 @@ are summarized in the threat model report.
 
 Each model call is traced to `out/traces/<task>/`. The duration includes retries.
 Successful calls include the output and reported token usage. Failed calls record the
-error type, with token usage and cost marked as unavailable. Latency and cost come from the
-trace; model pricing (USD per 1M tokens) is configured in `config/config.yaml` under
-`models.*.per_1m_in/out` — fill in your provider prices.
+error type, with token usage and cost marked as unavailable. The trace row stores the
+full prompt and output, so a private run keeps private text under `out/`. Latency and
+cost come from the trace.
+The threat model describes who can read those traces, how long they are kept, and the
+check before publishing.
 
 ## Quick start
 
@@ -317,7 +319,9 @@ python -c "from logs.trace import report; print(report())"
 
 - `reports/evaluation_report.md` — results from the golden-set run (parsing, retrieval, QA,
   expert–judge agreement, cost/latency, error analysis).
-- `reports/threat_model.md` — safety analysis.
+- `reports/citation_support_sample.md` — manual citation-support analysis for v1 and v2.
+- `reports/threat_model.md` — safety analysis, traces and logs and the hold-out attack results.
+- `reports/holdout_attacks.json` — hold-out injection examples used in that check.
 - `reports/tools.md` — inputs, output fields and failure cases for the three tools.
 
 ## Limitations
