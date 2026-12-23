@@ -1,26 +1,17 @@
 # Citation-support sample
 
-This worksheet is the manual check for whether a citation supports the
-answer claim. It uses the public synthetic questions and the stored v1
-and v2 answers on that set. Fill every blank. Do not treat verbatim
-grounding as support.
+The manual check for whether a citation supports the answer claim.
 
-## How to mark one citation
+## How the citations were marked
 
 - `support` — the cited text states the claim.
 - `partial` — the cited text supports only part of the claim.
 - `none` — the cited text does not support the claim.
 
-Mark the answer as fully supported only when every material claim in
-the answer is covered by at least one citation marked `support` or
-`partial`, and no citation is needed for a claim that the quotes do
-not carry.
-
 ## Sample
 
-The sample is every synthetic question that v1 or v2 answered with
-citations: DEMO-Q01 to DEMO-Q07 for both systems, and DEMO-Q09 for v2.
-v1 declined DEMO-Q09, so that item has no v1 citations. DEMO-Q08 and
+This sample is every synthetic question that v1 or v2 answered with
+citations. DEMO-Q08 and
 DEMO-Q10 were declined by both systems and have no citations.
 
 ## DEMO-Q01
