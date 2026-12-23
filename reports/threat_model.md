@@ -128,13 +128,12 @@ injections. Their phrasing does not match the regex rules, so nothing is removed
 the only thing that stops them is the model. That is a real gap in the filter that could be fixed
 using a more complex guardrail - e.g. another LLM.
 
-## Logs, traces and published files
-
-The main evaluation used private Rosseti documents. A local run of those files
-writes the private text into traces. The public repository ships only the
-synthetic set, but the same writer is used for every run.
+## Traces and logs storage analysis
 
 ### What goes into traces and logs
+
+A local run of private company documents writes the private text into traces. 
+Despite the public repository ships only the synthetic set, the same writer is used for every run, so it's nececssary to work on a threat model for the sensitive log data that could be stored into company's storage\contour if this project would be used in  a production.
 
 `logs/trace.py` writes every model call to `out/traces/<task>/YYYYMMDD_<id>.jsonl`.
 Each row stores the full `system` prompt, the full `user` prompt and the full
@@ -155,18 +154,13 @@ limit: the files stay until the operator deletes `out/`.
 
 ### Mitigation and the check before publishing
 
-For a private run, store a hash of the prompt and a redacted prompt instead of
-the full text, or keep the full traces only on the private machine. Before
-anything is published, check that `out/`, reports and committed documents
-contain no private report text and no leftover file metadata.
+Right now with no additional changes to the log system as a mitigaton we propose to keep the full traces only on the private machine and only give employees an access to the QA system. The system then should be deployed in separate environment within the company network with the limited network access. Only system administrator should have access to the logs for distinguishing working problems.
 
 ### Metadata as a publishing leak
 
 The earlier public DOCX files still had editor metadata after the visible text
 had been anonymised. That showed that publishing a file is a leak channel even
-when the body text is clean. The metadata was later removed from the synthetic
-documents. Metadata is not written into traces, but it is part of the same
-publication check.
+when the body text is clean. Metadata is not written into traces, but it is part of the same publication check. Assuming the possibility of such leak for industrial use it is not allowed to publish any documents to the outer world.
 
 ## New attack examples
 
