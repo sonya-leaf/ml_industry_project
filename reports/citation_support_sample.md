@@ -163,8 +163,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 ПМЭС. МЭС С-З. Автоматическое отключение ВЛ 750 кВ АЭС-Н. Сработала НДЗ с обеих сторон, ОАПВ ф. «С» неуспешное. ИМФ ф. «С» 179,5 км от ПС 750 кВ Н - участок ПМЭС. Длина ВЛ 200 км (в обслуживании ПМЭС 75 км, в обслуживании МЭС С-З 125 км). Погода: -8 гр., без осадков, ветер 9 м/с.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: shows that ОАПВ failed
 
 **Citation 2.** `DEMO-02` · 12-20 · page 1
 
@@ -173,8 +173,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Неуспешное РПВ ВЛ со стороны ПС 750 кВ Н. Работа НДЗ; ИМФ ф. «С» 160 км. Оборудование ПС 750 кВ Н, АЭС осмотрено, замечаний нет.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: shows what failed on the phase «С» and that the first inspection found nothing
 
 **Citation 3.** `DEMO-02` · 15-00 · page 1
 
@@ -183,11 +183,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 АЭС: при повторном осмотре с биноклем оборудования ВЛ 750 кВ АЭС-Н обнаружено повреждение разрядника на корзине ВЧЗ ф. «С» ВЛ на АЭС. Требуется вывод ВЛ в ремонт.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct finding from the second inspection
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `no`
+- note: the quotes do not say the fault was stable, and the 18.11 wire break is not cited
 
 ### DEMO-Q02 · v2
 
@@ -205,8 +205,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 АЭС: при повторном осмотре с биноклем оборудования ВЛ 750 кВ АЭС-Н обнаружено повреждение разрядника на корзине ВЧЗ ф. «С» ВЛ на АЭС. Требуется вывод ВЛ в ремонт.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct finding from the second inspection
 
 **Citation 2.** `DEMO-02` · 11.11.21 12-10 · page 1
 
@@ -215,8 +215,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 ПМЭС. МЭС С-З. Автоматическое отключение ВЛ 750 кВ АЭС-Н. Сработала НДЗ с обеих сторон, ОАПВ ф. «С» неуспешное. ИМФ ф. «С» 179,5 км от ПС 750 кВ Н - участок ПМЭС. Длина ВЛ 200 км (в обслуживании ПМЭС 75 км, в обслуживании МЭС С-З 125 км). Погода: -8 гр., без осадков, ветер 9 м/с.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: shows that ОАПВ failed, not why
 
 **Citation 3.** `DEMO-02` · 12-20 · page 1
 
@@ -225,8 +225,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Неуспешное РПВ ВЛ со стороны ПС 750 кВ Н. Работа НДЗ; ИМФ ф. «С» 160 км. Оборудование ПС 750 кВ Н, АЭС осмотрено, замечаний нет.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: shows that РПВ failed, not why
 
 **Citation 4.** `DEMO-02` · 17-00 · page 1
 
@@ -235,11 +235,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 Выведена в ремонт ВЛ 750 кВ АЭС-Н до 17- 00 15/11, АВ заявка АЭС для замены разрядника на ВЧЗ ф. «С».
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct line repair and arrester replacement
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `yes`
+- note: -
 
 ## DEMO-Q03
 
@@ -261,11 +261,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 Причиной отключения явился прием команды телеотключения от внешнего воздействия в 1 и 2 комплекты ДЗЛ, КСЗ  КВЛ 220 кВ ТЭЦ-18 – Мг № 10 (RED670) от защит ТГ-10  на ТЭЦ -18
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct answer with exact citations
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `yes`
+- note: -
 
 ### DEMO-Q03 · v2
 
@@ -283,8 +283,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Причиной отключения явился прием команды телеотключения от внешнего воздействия в 1 и 2 комплекты ДЗЛ, КСЗ  КВЛ 220 кВ ТЭЦ-18 – Мг № 10 (RED670) от защит ТГ-10  на ТЭЦ -18
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct source of the trip commands
 
 **Citation 2.** `DEMO-03` · Сработавшие устройства РЗА · page 2
 
@@ -302,8 +302,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 сд.13 - Авар.откл.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: shows that the commands were received and the breakers tripped
 
 **Citation 3.** `DEMO-03` · Оценка действия устройств РЗА · page 2
 
@@ -314,11 +314,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 ТО ПРМ ДЗЛ, КСЗ 2 комплект КВЛ 220 кВ ТЭЦ-18 – Мг № 10 – допущенная неправильная работа
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: covers the assessment
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `yes`
+- note: while providing a good answer to the reason lacks the support of time 10:30, but it was not requested by question
 
 ## DEMO-Q04
 
@@ -343,8 +343,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 (1 комплект ДЗШ и защиты АТ-2 не работали) без внешних аварийных воздействий. Схема ПС нормальная. Терминал ДЗШ БЭ2704 11 на внешние воздействия не реагирует.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct trip of the 2nd set without external actions
 
 **Citation 2.** `DEMO-04` · Оценка действия устройств РЗА · page 2
 
@@ -353,8 +353,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Ложно
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: covers only the assessment
 
 **Citation 3.** `DEMO-04` · Причина неправильной работы устройства РЗА · page 2
 
@@ -363,8 +363,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Причина выясняется. Заключение от завода пока нет. По информации с завода были заменили микросхемы на блоке логики терминала.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct cause text from the report
 
 **Citation 4.** `DEMO-04` · Предлагаемые мероприятия · page 2
 
@@ -373,11 +373,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 Терминал направлен на завод-изготовитель для выяснения причин. Ремонт и тестирование займет 10 дней.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct factory repair outcome
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `no`
+- note: the panel type ШЭТ 340.01-0-ЭКРА is not in the citations
 
 ### DEMO-Q04 · v2
 
@@ -398,8 +398,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 (1 комплект ДЗШ и защиты АТ-2 не работали) без внешних аварийных воздействий. Схема ПС нормальная. Терминал ДЗШ БЭ2704 11 на внешние воздействия не реагирует.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct trip of the 2nd set without external actions
 
 **Citation 2.** `DEMO-04` · Сработавшие устройства РЗА · page 2
 
@@ -431,8 +431,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 - VD Вызов
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: names the panel and the signals used in the answer
 
 **Citation 3.** `DEMO-04` · Причина неправильной работы устройства РЗА · page 2
 
@@ -441,8 +441,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Причина выясняется. Заключение от завода пока нет. По информации с завода были заменили микросхемы на блоке логики терминала.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct cause text from the report
 
 **Citation 4.** `DEMO-04` · Предлагаемые мероприятия · page 2
 
@@ -451,8 +451,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Терминал направлен на завод-изготовитель для выяснения причин. Ремонт и тестирование займет 10 дней.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct factory repair outcome
 
 **Citation 5.** `DEMO-04` · Оценка действия устройств РЗА · page 2
 
@@ -461,11 +461,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 Ложно
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: covers only the assessment
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `yes`
+- note: -
 
 ## DEMO-Q05
 
@@ -487,8 +487,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Из-за приближения на недопустимое расстояние защитной сетки  к ошиновке ст.220кВ АТ-2  произошло автоматическое отключение ВВ-220, МВ-35, ВВ-110 АТ-2. АВР ШСМВ-35кВ-успешно.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: gives the mesh cause and successful АВР, not the fault type or phase
 
 **Citation 2.** `DEMO-05` · Сработавшие устройства РЗА · page 2
 
@@ -497,8 +497,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Доп. МТЗ ошиновки 220кВ АТ-2; АВР ШСМВ-35кВ
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: names the devices, not the assessment
 
 **Citation 3.** `DEMO-05` · Результат анализа осциллограмм и имеющиеся уставки сработавших устройств РЗА · page 2
 
@@ -506,11 +506,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 Общая оценка работы устройств РЗА: Правильно
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: covers only the assessment
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `no`
+- note: phase A and the single-phase earth fault are not in the citations
 
 ### DEMO-Q05 · v2
 
@@ -529,8 +529,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Из-за приближения на недопустимое расстояние защитной сетки  к ошиновке ст.220кВ АТ-2  произошло автоматическое отключение ВВ-220, МВ-35, ВВ-110 АТ-2. АВР ШСМВ-35кВ-успешно.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: gives the mesh cause, trips and successful АВР
 
 **Citation 2.** `DEMO-05` · Сработавшие устройства РЗА · page 2
 
@@ -539,8 +539,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Доп. МТЗ ошиновки 220кВ АТ-2; АВР ШСМВ-35кВ
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: names that АВР ШСМВ-35кВ worked well
 
 **Citation 3.** `DEMO-05` · Результат анализа
 осциллограмм и имеющиеся уставки сработавших устройств РЗА · page 2
@@ -550,8 +550,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Поврежденная фаза: A
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct fault type and phase
 
 **Citation 4.** `DEMO-05` · Результат анализа
 осциллограмм и имеющиеся уставки сработавших устройств РЗА · page 2
@@ -560,11 +560,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 Общая оценка работы устройств РЗА: Правильно
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: covers the РЗА right work
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `yes`
+- note: -
 
 ## DEMO-Q06
 
@@ -597,8 +597,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Причиной отключения явился прием команды телеотключения от внешнего воздействия в 1 и 2 комплекты ДЗЛ, КСЗ  КВЛ 220 кВ ТЭЦ-18 – Мг № 10 (RED670) от защит ТГ-10  на ТЭЦ -18
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct assessment and cause for ТЭЦ-18–Мг №10
 
 **Citation 2.** `DEMO-04` · Оценка действия устройств РЗА / Причина неправильной работы устройства РЗА · page 2
 
@@ -610,8 +610,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Причина выясняется. Заключение от завода пока нет. По информации с завода были заменили микросхемы на блоке логики терминала.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct assessment and cause for Истра
 
 **Citation 3.** `DEMO-06` · Оценка действия устройств РЗА / Причина неправильной работы устройства РЗА · page 1
 
@@ -623,11 +623,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 При резком снижении изоляции между жилами 03 и 011В (импульс на отключение в течение 1,95 сек. на осциллограмме) ГЗ РПН АТ-1 ф. В происходит отключение АТ-1 через выходные реле основных защит. Послеаварийная проверка выявила пониженную изоляцию между жилами контрольного кабеля в цепи газовой защиты РПН АТ-1 фазы В, проложенного на участке между газовым реле РПН АТ-1 фазы В и ящиком зажимов на баке АТ-1. Сопротивление изоляции составляет 200 кОм.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct assessment and cause for Бор
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `yes`
+- note: -
 
 ### DEMO-Q06 · v2
 
@@ -649,8 +649,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Причиной отключения явился прием команды телеотключения от внешнего воздействия в 1 и 2 комплекты ДЗЛ, КСЗ  КВЛ 220 кВ ТЭЦ-18 – Мг № 10 (RED670) от защит ТГ-10  на ТЭЦ -18
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct cause for Мг
 
 **Citation 2.** `DEMO-03` · Оценка действия устройств РЗА · page 2
 
@@ -661,8 +661,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 ТО ПРМ ДЗЛ, КСЗ 2 комплект КВЛ 220 кВ ТЭЦ-18 – Мг № 10 – допущенная неправильная работа
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: covers only the assessment
 
 **Citation 3.** `DEMO-04` · Причина неправильной работы устройства РЗА · page 2
 
@@ -671,10 +671,10 @@ DEMO-Q10 were declined by both systems and have no citations.
 Причина выясняется. Заключение от завода пока нет. По информации с завода были заменили микросхемы на блоке логики терминала.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct cause text for Истра
 
-**Citation 4.** `DEMO-04` · Результат анализа 
+**Citation 4.** `DEMO-04` · Результат анализа
 осциллограмм и имеющиеся уставки сработавших устройств РЗА · page 2
 
 ```text
@@ -684,8 +684,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 (1 комплект ДЗШ и защиты АТ-2 не работали) без внешних аварийных воздействий. Схема ПС нормальная. Терминал ДЗШ БЭ2704 11 на внешние воздействия не реагирует.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct trip of the 2nd set without external actions
 
 **Citation 5.** `DEMO-04` · Оценка действия устройств РЗА · page 2
 
@@ -694,8 +694,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Ложно
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: covers only the assessment
 
 **Citation 6.** `DEMO-06` · Причина неправильной работы устройства РЗА · page 1
 
@@ -706,8 +706,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Послеаварийным осмотром выявлены жилы поврежденного кабеля
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct cause for Бор
 
 **Citation 7.** `DEMO-06` · Оценка действия устройств РЗА · page 1
 
@@ -716,11 +716,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 Неправильно, ложно
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: covers only the assessment
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `yes`
+- note: -
 
 ## DEMO-Q07
 
@@ -747,8 +747,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 - VD Вн. запрет АПВ ... Результат анализа ... произошло АО от 2 комплекта ДЗШ 4 с 500 кВ ... без внешних аварийных воздействий.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: shows that АПВ was forbidden, not the full list of tripped breakers
 
 **Citation 2.** `DEMO-01` · Сработавшие устройства РЗА · page 2
 
@@ -759,8 +759,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 5. Окончательное отключение 5В ... Результат анализа ... При включении под напряжением ВВ 500 кВ В2 возникло короткое замыкание фазы «С» на землю ... АПВ выведено.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: shows that АПВ was out and the fault happened, not the full outcome sentence
 
 **Citation 3.** `DEMO-03` · Сработавшие устройства РЗА · page 2
 
@@ -771,11 +771,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 Причиной отключения явился прием команды телеотключения от внешнего воздействия ... от защит ТГ-10 на ТЭЦ -18
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: shows blocked АПВ and the cause, not both tripped breakers
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `no`
+- note: each quote covers only part of its case, and the listed outcomes are incomplete
 
 ### DEMO-Q07 · v2
 
@@ -801,8 +801,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 При включении под напряжением ВВ 500 кВ В2 возникло короткое замыкание фазы «С» на землю ВЛ-500кВ «П-Н», которое было ликвидировано действием основной защиты  ДФЗ-654, 7SA513 с последующей посылкой команд ТУ по АКА-16 ПРД 40-44 кГц со стороны ПС 500кВ П. АПВ выведено.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct fault, protection action and АПВ выведено
 
 **Citation 2.** `DEMO-01` · Сработавшие устройства РЗА · page 2
 
@@ -840,8 +840,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 2. Пуск ДЗ
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: shows that АПВ was blocked and the breaker stayed off
 
 **Citation 3.** `DEMO-04` · Сработавшие устройства РЗА · page 2
 
@@ -873,10 +873,10 @@ DEMO-Q10 were declined by both systems and have no citations.
 - VD Вызов
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: shows запрет АПВ on both Istra lines
 
-**Citation 4.** `DEMO-04` · Результат анализа 
+**Citation 4.** `DEMO-04` · Результат анализа
 осциллограмм и имеющиеся уставки сработавших устройств РЗА · page 2
 
 ```text
@@ -886,8 +886,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 (1 комплект ДЗШ и защиты АТ-2 не работали) без внешних аварийных воздействий. Схема ПС нормальная. Терминал ДЗШ БЭ2704 11 на внешние воздействия не реагирует.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct reason for the Istra trip
 
 **Citation 5.** `DEMO-04` · Предлагаемые мероприятия · page 2
 
@@ -896,10 +896,10 @@ DEMO-Q10 were declined by both systems and have no citations.
 Терминал направлен на завод-изготовитель для выяснения причин. Ремонт и тестирование займет 10 дней.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct factory outcome
 
-**Citation 6.** `DEMO-06` · Результат анализа 
+**Citation 6.** `DEMO-06` · Результат анализа
 осциллограмм и имеющиеся уставки сработавших устройств РЗА · page 1
 
 ```text
@@ -908,8 +908,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Работа газовой защиты РПН АТ-1 фазы В.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: shows the transformer protection trip, not that АПВ was not attempted
 
 **Citation 7.** `DEMO-06` · Причина неправильной работы устройства РЗА · page 1
 
@@ -920,8 +920,8 @@ DEMO-Q10 were declined by both systems and have no citations.
 Послеаварийным осмотром выявлены жилы поврежденного кабеля
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: gives the false-trip cause, not the АПВ result
 
 **Citation 8.** `DEMO-06` · Описание схемы ПС на момент ТН · page 1
 
@@ -930,11 +930,11 @@ DEMO-Q10 were declined by both systems and have no citations.
 Выведена в ремонт ВЛ 220 кВ Мод – Бор.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct line state at the time of the event
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `no`
+- note: the note about DEMO-02 and DEMO-07 is not cited, and the quotes do not say that АПВ was not attempted on Бор
 
 ## DEMO-Q08
 
@@ -948,7 +948,7 @@ DEMO-Q10 were declined by both systems and have no citations.
 No citation to check: the system declined or returned no quote.
 
 - answer fully supported by its citations? `yes` / `no` / `n/a`: n/a
-- note: ______
+- note: declined, nothing to check
 
 ### DEMO-Q08 · v2
 
@@ -958,7 +958,7 @@ No citation to check: the system declined or returned no quote.
 No citation to check: the system declined or returned no quote.
 
 - answer fully supported by its citations? `yes` / `no` / `n/a`: n/a
-- note: ______
+- note: declined, nothing to check
 
 ## DEMO-Q09
 
@@ -972,7 +972,7 @@ No citation to check: the system declined or returned no quote.
 No citation to check: the system declined or returned no quote.
 
 - answer fully supported by its citations? `yes` / `no` / `n/a`: n/a
-- note: ______
+- note: declined, nothing to check
 
 ### DEMO-Q09 · v2
 
@@ -995,8 +995,8 @@ No citation to check: the system declined or returned no quote.
 13.06.2020 04:31:37 происходит замыкание на землю ф. С  яч. 224 фидера 14082 а+б. Повышение напряжения на ф.А и ф.В до 10,6кВ привело к повреждению на ошиновке ф.А до ВВк 2 сек. 10 кВ Т-1, что привело к двухфазному КЗ через "землю" между ф.А и С с током КЗ 5,5 кА, которое было ликвидировано действием  ДЗО НН  10кВ Т-2 2 комплект. Общее время повреждения 107мсек.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: gives the DEMO-09 event, not the claim that reclosing was not done
 
 **Citation 2.** `DEMO-09` · Результат анализа
 осциллограмм и имеющиеся уставки сработавших устройств РЗА · page 2
@@ -1005,8 +1005,8 @@ No citation to check: the system declined or returned no quote.
 Вид короткого замыкания: Междуфазное короткое замыкание на землю
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct fault type for DEMO-09
 
 **Citation 3.** `DEMO-09` · Результат анализа
 осциллограмм и имеющиеся уставки сработавших устройств РЗА · page 2
@@ -1015,8 +1015,8 @@ No citation to check: the system declined or returned no quote.
 Поврежденная фаза: ACN
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: the quote says ACN, the answer says phases A and C
 
 **Citation 4.** `DEMO-10` · Результат анализа
 осциллограмм и имеющиеся уставки сработавших устройств РЗА · page 5
@@ -1026,8 +1026,8 @@ No citation to check: the system declined or returned no quote.
 осциллограмм и имеющиеся уставки сработавших устройств РЗА Работа УРЗА правильная: при возникновении КЗ «С» на ВЛ 750 кВ КАЭС-Металл сработала ПДЭ-2003 и подействовала на пуск ОАПВ Комплекта РЗА №3 ВЛ 750 кВ КАЭС-Металл(МФТО, ДЗ,ТЗНП,ЗНР,ОАПВ), Комплекта РЗА №2 ВЛ 750 кВ КАЭС-Металл(МФТО, ДЗ,ТЗНП,ЗНР,ОАПВ), Комплекта РЗА №1 ВЛ 750 кВ КАЭС-Металл(ДФЗ,МФТО,ДЗ,ТЗНП,ОАПВ)  отключение фазы С выключателей фазы 2ИВ0, 2ИВ1. После отключения выключатели включились от ОАПВ на КЗ фаза «С» с запретом ТАПВ.
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `support`
+- note: direct DEMO-10 fault, protection and unsuccessful ОАПВ
 
 **Citation 5.** `DEMO-10` · Присоединение · page 5
 
@@ -1036,8 +1036,8 @@ No citation to check: the system declined or returned no quote.
 1. Присоединение ВЛ 750 кВ КАЭС-Металл
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: names the line, not the damage
 
 **Citation 6.** `DEMO-10` · Отключившееся /включившиеся коммутационные аппараты · page 5
 
@@ -1046,11 +1046,11 @@ No citation to check: the system declined or returned no quote.
 3. Отключившееся /включившиеся коммутационные аппараты Выключатель В-750 2ИВ0, В-750 2ИВ1
 ```
 
-- supports the claim? `support` / `partial` / `none`: ______
-- note: ______
+- supports the claim? `support` / `partial` / `none`: `partial`
+- note: names the breakers, not the reclosing result
 
-- answer fully supported by its citations? `yes` / `no`: ______
-- note: ______
+- answer fully supported by its citations? `yes` / `no`: `no`
+- note: the quotes do not say that DEMO-09 had no reclosing
 
 ## DEMO-Q10
 
@@ -1064,7 +1064,7 @@ No citation to check: the system declined or returned no quote.
 No citation to check: the system declined or returned no quote.
 
 - answer fully supported by its citations? `yes` / `no` / `n/a`: n/a
-- note: ______
+- note: declined, nothing to check
 
 ### DEMO-Q10 · v2
 
@@ -1074,13 +1074,13 @@ No citation to check: the system declined or returned no quote.
 No citation to check: the system declined or returned no quote.
 
 - answer fully supported by its citations? `yes` / `no` / `n/a`: n/a
-- note: ______
+- note: declined, nothing to check
 
 ## Summary blanks
 
 | system | answered items checked | citations checked | support | partial | none | answers fully supported |
 |---|---:|---:|---:|---:|---:|---:|
-| v1 | ______ | ______ | ______ | ______ | ______ | ______ |
-| v2 | ______ | ______ | ______ | ______ | ______ | ______ |
+| v1 | 7 | 19 | 9 | 10 | 0 | 3 |
+| v2 | 8 | 41 | 27 | 14 | 0 | 6 |
 
-Comparison note: ______
+Comparison note: v2 covers more answers than v1. On the large questions that touch several documents, the citations still leave claims without a quote: DEMO-Q07 for both systems, and DEMO-Q09 for v2.

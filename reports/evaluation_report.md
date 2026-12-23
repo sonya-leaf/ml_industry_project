@@ -109,18 +109,18 @@ The sample uses the public synthetic questions and the stored v1 and v2
 answers on that set. The checkable items, with each answer and citation, are
 in `reports/citation_support_sample.md`. A reviewer marks each citation
 `support`, `partial` or `none`, then marks whether the answer is fully
-supported by its citations. The blanks below stay empty until that review is
-done.
+supported by its citations. The filled marks are in that worksheet.
 
 | system | answered items checked | citations checked | support | partial | none | answers fully supported |
 |---|---:|---:|---:|---:|---:|---:|
-| v1 | ______ | ______ | ______ | ______ | ______ | ______ |
-| v2 | ______ | ______ | ______ | ______ | ______ | ______ |
+| v1 | 7 | 19 | 9 | 10 | 0 | 3 |
+| v2 | 8 | 41 | 27 | 14 | 0 | 6 |
 
-v1 versus v2: ______
-
-Reviewer: ______  
-Date: ______
+v1 versus v2: v2 has more supporting citations and more fully covered answers
+(6 of 8, against 3 of 7 for v1). Citation support still lacks evidence on the
+big questions that touch a lot of documents. DEMO-Q07 asks about the whole
+archive, and neither system cites every outcome. DEMO-Q09 compares two
+documents, and the v2 quotes do not cover every claim in that comparison.
 
 ## Expert–judge agreement
 
