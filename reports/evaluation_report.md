@@ -130,9 +130,8 @@ documents, and the v2 quotes do not cover every claim in that comparison.
 | QA | 62 | 0.085 | 82.3% |
 
 These figures come from the earlier expert-reviewed run. They are pooled across
-baseline, v1 and v2. The paired review tables stay in the private repository.
+baseline, v1 and v2. The paired review tables are in the private repository.
 The notes below give the sample size, the two label scales and the calculation.
-The worked example uses invented scores only.
 
 ### Sample size
 
@@ -151,8 +150,7 @@ out of the reported 62.
 
 ### Label scale
 
-The expert scored on a 0–1 scale and used intermediate values such as 0.2, 0.7
-and 0.8. Mistral scored only 0, 0.5 or 1.
+The expert scored on a continious 0–1 scale and used intermediate values such as 0.2, 0.7 and 0.8. Mistral scored only 0, 0.5 or 1.
 
 Parsing compares the value scores. QA compares the answer scores.
 
