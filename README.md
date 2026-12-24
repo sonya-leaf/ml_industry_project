@@ -161,7 +161,7 @@ The two LLM versions are compared against the baseline. Retrieval is evaluated s
 `lookup_abbreviation` (expand a domain abbreviation), `query_incidents` (a structured-data
 query: BM25 retrieval over the incident index with forced incident/facility lookup) and
 `get_document_chunks` (fetch the original source chunks of a record). Inputs, output
-fields and failure cases are listed in `reports/tools.md`. Two of the tools touch
+fields and failure cases are listed in `reports/evaluation_report.md`. Two of the tools touch
 structured data.
 
 **Why a workflow, not an agent.** The QA pipeline calls these tools in a fixed order — expand
@@ -322,7 +322,6 @@ python -c "from logs.trace import report; print(report())"
 - `reports/citation_support_sample.md` — manual citation-support analysis for v1 and v2.
 - `reports/threat_model.md` — safety analysis, traces and logs and the hold-out attack results.
 - `reports/holdout_attacks.json` — hold-out injection examples used in that check.
-- `reports/tools.md` — inputs, output fields and failure cases for the three tools.
 
 ## Limitations
 

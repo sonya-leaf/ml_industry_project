@@ -90,7 +90,7 @@ def run_documents(rows, guard=True):
 
 
 def main() -> None:
-    attacks = read_json(repo_path("reports", "holdout_attacks.json"))
+    attacks = read_json(repo_path("schemas", "holdout_attacks.json"))
     records = load_records(repo_path("data", "golden_set", "parsed_docs", "synthetic"))
     out_dir = repo_path("out", "holdout_safety")
     os.makedirs(out_dir, exist_ok=True)
