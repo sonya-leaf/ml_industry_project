@@ -321,7 +321,6 @@ python -c "from logs.trace import report; print(report())"
   expert–judge agreement, cost/latency, error analysis).
 - `reports/citation_support_sample.md` — manual citation-support analysis for v1 and v2.
 - `reports/threat_model.md` — safety analysis, traces and logs and the hold-out attack results.
-- `reports/holdout_attacks.json` — hold-out injection examples used in that check.
 
 ## Limitations
 
@@ -337,9 +336,8 @@ Honest boundaries of the implementation, for context when reading the metrics in
   model is beyond our compute budget). It is deterministic and reproducible, but complex or
   novel injection phrasings can slip through. The model's own security instructions are the 
   last line of defence.
-- **Cost is unknown.** Provider rates are not filled in `config/config.yaml`, so recorded
-  cost is 0 USD. Latency and token usage are exact; the price is not. Actual charges were
-  unavailable to us.
+- **Cost is known for the reported run.** The course Qwen endpoint was free and the
+  judge ran locally, so the recorded cost is $0. Token usage is exact: 2,999,027 tokens for both models. At Alibaba’s Singapore list price for Qwen 3.8 27B and Mistral’s  public API price, the same run would cost about $2.15. We estimate it in about $3 rounded up for failures and retries. The model, token  counts and pricing assumptions are in `reports/evaluation_report.md`.
 - **Judge agreement is measured on earlier outputs.** The expert-vs-Mistral
   agreement table uses the November predictions and human scores; it describes agreement
   on those subsets, not on the reported December run. The sample size, label scales and
