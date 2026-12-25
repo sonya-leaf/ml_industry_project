@@ -67,80 +67,20 @@ Recall is scored over 28 of the 30 questions. QA-Q27/Q28 have no gold incident.
 
 ## Tools
 
-The pipeline uses three read-only tools in `tools.py`. They are called by the
-pipeline (parsing v2 and the QA systems), not by the model. The pipeline calls
-them in a fixed order and then the model reasons over the returned values.
+This section is dedicated to the demo results and failure cases. 
+The tool inputs and output fields were described in the README. 
 
-Two tools read structured data: `lookup_abbreviation` reads
-`data/abbreviations.csv`, and `query_incidents` searches an in-memory incident
-index built from parsed records. `get_document_chunks` returns the source chunks
-already stored for one incident id.
+### Failure cases
 
-### `lookup_abbreviation`
-
-Expands a domain abbreviation against the public dictionary.
-
-**Inputs**
-
-| name | type | default | meaning |
-|---|---|---|---|
-| `query` | string | required | abbreviation or spelling to look up |
-| `context` | string | `""` | accepted by the function and unused |
-| `top_k` | int | `3` | maximum number of dictionary rows to return |
-
-The dictionary columns are `abbreviation`, `full_form`, `spelling_variants` and
-`note`. The matching process lowercases the query and each candidate spelling,
-then keeps a row when the best RapidFuzz ratio is at least 0.4.
-
-**Output fields**
-
-A list of dictionary rows, best match first. Each row keeps the four CSV fields
-and adds:
-
-| field | type | meaning |
-|---|---|---|
-| `abbreviation` | string | canonical short form |
-| `full_form` | string | expansion |
-| `spelling_variants` | string | comma-separated spellings |
-| `note` | string | short domain note |
-| `score` | float | match score in `[0, 1]`, rounded to 3 decimals |
-
-**Failure cases**
+1. `lookup_abbreviation` tool
 
 - Empty `query` returns `[]`.
 - A query whose best score is below 0.4 returns `[]`.
 - `top_k` only truncates a non-empty match list.
+- If parsing v2 finds no exact dictionary hit, the expansions block is omitted
+  and extraction continues.
 
-Parsing v2 uses exact dictionary hits only (`abbreviation_expansions(..., fuzzy=False)`).
-If nothing matches, the expansions block is omitted and extraction continues.
-
-### `query_incidents`
-
-Ranks incidents for one or more text queries.
-
-**Inputs**
-
-| name | type | default | meaning |
-|---|---|---|---|
-| `queries` | string or list of strings | required | search text |
-| `top_k` | int | `5` | number of incidents to return |
-| `index` | search index | `None` | required; `BM25Index` or `HybridRetriever` |
-| `pool` | int or `None` | `None` | per-query search depth; defaults to `top_k` |
-
-The hybrid index used by v1 and v2 also forces an exact incident-id or facility
-hit to the top of its own ranking. `query_incidents` then keeps each incident's
-best score across the queries.
-
-**Output fields**
-
-A list of pairs, highest score first:
-
-| position | type | meaning |
-|---|---|---|
-| first | string | `incident_id` |
-| second | float | retrieval score |
-
-**Failure cases**
+2. `query_incidents` tool 
 
 - `index=None` raises `ValueError("query_incidents requires a BM25 index (pass index=...)")`.
 - Empty strings in `queries` are dropped. If nothing remains, the result is `[]`.
@@ -148,36 +88,13 @@ A list of pairs, highest score first:
 - An unknown incident id is not an error by itself: the ranking simply omits it
   unless the hybrid lookup finds that id in the indexed corpus.
 
-### `get_document_chunks`
-
-Returns the stored source chunks of one incident.
-
-**Inputs**
-
-| name | type | default | meaning |
-|---|---|---|---|
-| `document_id` | string | required | incident id used as the chunk-store key |
-| `chunk_store` | dict or `None` | `None` | map from incident id to chunk list |
-
-**Output fields**
-
-A list of chunk objects. Each chunk has:
-
-| field | type | meaning |
-|---|---|---|
-| `source_file_id` | string | source document name |
-| `section` | string | section heading |
-| `page` | int or null | page number when the document has pagination |
-| `text` | string | verbatim chunk text |
-
-**Failure cases**
+3. `get_document_chunks` tool
 
 - `chunk_store=None` returns `[]`.
 - An unknown `document_id` returns `[]`.
 - A known id with no stored chunks returns `[]`.
-
-The QA v2 path treats an empty chunk list as missing evidence for that incident
-and continues with the other retrieved records.
+- The QA v2 path treats an empty chunk list as missing evidence for that incident
+  and continues with the other retrieved records.
 
 ### Demo cases
 
@@ -294,15 +211,14 @@ quality (oracle cut).
 
 ## Citation support: manual sample
 
-Grounding checks whether a citation is verbatim in the cited record. It does
-not check whether that quote supports the answer claim. This section is the
-manual check of claim support for v1 and v2.
+Grounding checks whether a citation is verbatim in the cited record. This section 
+is the manual check of claim support for v1 and v2.
 
 The sample uses the public synthetic questions and the stored v1 and v2
 answers on that set. The checkable items, with each answer and citation, are
-in `reports/citation_support_sample.md`. A reviewer marks each citation
-`support`, `partial` or `none`, then marks whether the answer is fully
-supported by its citations. The filled marks are in that worksheet.
+in `reports/citation_support_analysis.md`. We marked each citation
+`support`, `partial` or `none`and whether the answer is fully
+supported by its citations. 
 
 | system | answered items checked | citations checked | support | partial | none | answers fully supported |
 |---|---:|---:|---:|---:|---:|---:|

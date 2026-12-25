@@ -157,12 +157,32 @@ verbatim evidence from the retrieved records.
 The two LLM versions are compared against the baseline. Retrieval is evaluated separately
 (Recall@k) and the answers are graded by the judge.
 
-**The tools.** The system uses three read-only tools, defined in `tools.py`:
-`lookup_abbreviation` (expand a domain abbreviation), `query_incidents` (a structured-data
-query: BM25 retrieval over the incident index with forced incident/facility lookup) and
-`get_document_chunks` (fetch the original source chunks of a record). Inputs, output
-fields and failure cases are listed in `reports/evaluation_report.md`. Two of the tools touch
-structured data.
+**The tools.** The system uses three read-only tools, defined in `tools.py`.
+The pipeline calls them; the model does not. Two of the tools use structured
+data. Demo results and failure cases are mentioned in `reports/evaluation_report.md`.
+
+1. `lookup_abbreviation` tool expands a domain abbreviation against `data/abbreviations.csv`.
+**Inputs:** required string `query`, string `context` (default `""`), and
+`top_k` (default `3`). The dictionary columns are `abbreviation`, `full_form`,
+`spelling_variants` and `note`. The query and each candidate spelling are
+lowercased, and a row is kept when the best RapidFuzz ratio is at least 0.4.
+**Output:** a list of dictionary rows, best match first. Each row keeps the four
+CSV fields and adds `score`, a match score in `[0, 1]` rounded to 3 decimals.
+Parsing v2 uses exact dictionary match.
+
+2. `query_incidents` tool ranks incidents for one or more text queries. 
+**Inputs:** `queries` (a string or a list of strings), `top_k` (default `5`), 
+`index` (`BM25Index` or `HybridRetriever`), and optional `pool` (per-query
+search depth; defaults to `top_k`). The hybrid index used by v1 and v2 also
+forces an exact incident-id or facility hit to the top of its own ranking.
+`query_incidents` then keeps each incident's best score across the queries.
+**Output:** a list of pairs, highest score first - `incident_id` and retrieval score.
+
+3. `get_document_chunks` tool returns the stored source chunks of one incident. 
+**Inputs:** required string `document_id` and optional `chunk_store` (map from 
+incident id to chunk list). 
+**Output:** a list of chunk objects with `source_file_id`, `section`, 
+`page` (int or null) and verbatim `text`.
 
 **Why a workflow, not an agent.** The QA pipeline calls these tools in a fixed order — expand
 abbreviations, retrieve candidates, read the evidence — and the model reasons over the results
@@ -317,9 +337,9 @@ python -c "from logs.trace import report; print(report())"
 
 ## Reports
 
-- `reports/evaluation_report.md` — results from the golden-set run (parsing, retrieval, QA,
-  expert–judge agreement, cost/latency, error analysis).
-- `reports/citation_support_sample.md` — manual citation-support analysis for v1 and v2.
+- `reports/evaluation_report.md` — results from the golden-set run (parsing, retrieval,
+  tools, QA, expert–judge agreement, cost/latency, error analysis).
+- `reports/citation_support_analysis.md` — manual citation-support analysis for v1 and v2.
 - `reports/threat_model.md` — safety analysis, traces and logs and the hold-out attack results. 
 
 ## Limitations
@@ -336,8 +356,9 @@ Honest boundaries of the implementation, for context when reading the metrics in
   model is beyond our compute budget). It is deterministic and reproducible, but complex or
   novel injection phrasings can slip through. The model's own security instructions are the 
   last line of defence.
-- **Cost is known for the reported run.** The course Qwen endpoint was free and the
-  judge ran locally, so the recorded cost is $0. Token usage is exact: 2,999,027 tokens for both models. At Alibaba’s Singapore list price for Qwen 3.8 27B and Mistral’s  public API price, the same run would cost about $2.15. We estimate it in about $3 rounded up for failures and retries. The model, token  counts and pricing assumptions are in `reports/evaluation_report.md`.
+- **Cost and tokens.** Provider rates are not filled in config/config.yaml, so recorded cost is 
+   0 USD. Latency and token usage are exact; the price is not. Actual charges were unavailable 
+   to us, but the estimation cost in $ is in the `reports/evaluation_report.md`.
 - **Judge agreement is measured on earlier outputs.** The expert-vs-Mistral
   agreement table uses the November predictions and human scores; it describes agreement
   on those subsets, not on the reported December run. The sample size, label scales and
