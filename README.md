@@ -320,7 +320,7 @@ python -c "from logs.trace import report; print(report())"
 - `reports/evaluation_report.md` — results from the golden-set run (parsing, retrieval, QA,
   expert–judge agreement, cost/latency, error analysis).
 - `reports/citation_support_sample.md` — manual citation-support analysis for v1 and v2.
-- `reports/threat_model.md` — safety analysis, traces and logs and the hold-out attack results.
+- `reports/threat_model.md` — safety analysis, traces and logs and the hold-out attack results. 
 
 ## Limitations
 
