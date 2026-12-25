@@ -65,6 +65,116 @@ Recall is scored over 28 of the 30 questions. QA-Q27/Q28 have no gold incident.
   document and chunk BM25, abbreviation expansion and stemming). The retrieval architecture
   for each system is described in the README.
 
+## Tools
+
+This section is dedicated to the demo results and failure cases. 
+The tool inputs and output fields were described in the README. 
+
+### Failure cases
+
+1. `lookup_abbreviation` tool
+
+- Empty `query` returns `[]`.
+- A query whose best score is below 0.4 returns `[]`.
+- `top_k` only truncates a non-empty match list.
+- If parsing v2 finds no exact dictionary hit, the expansions block is omitted
+  and extraction continues.
+
+2. `query_incidents` tool 
+
+- `index=None` raises `ValueError("query_incidents requires a BM25 index (pass index=...)")`.
+- Empty strings in `queries` are dropped. If nothing remains, the result is `[]`.
+- A query with no overlapping terms returns `[]`.
+- An unknown incident id is not an error by itself: the ranking simply omits it
+  unless the hybrid lookup finds that id in the indexed corpus.
+
+3. `get_document_chunks` tool
+
+- `chunk_store=None` returns `[]`.
+- An unknown `document_id` returns `[]`.
+- A known id with no stored chunks returns `[]`.
+- The QA v2 path treats an empty chunk list as missing evidence for that incident
+  and continues with the other retrieved records.
+
+### Demo cases
+
+These cases were run on the public dictionary and the synthetic gold records
+only. The blocks below keep the command log, with setup lines and extra returned
+rows removed.
+
+#### Structured lookup
+
+```text
+call: lookup_abbreviation("АПВ")
+[
+  {
+    "abbreviation": "АПВ",
+    "full_form": "автоматическое повторное включение",
+    "spelling_variants": "АПВ, АПВ успешное, АПВ не успешное",
+    "note": "Автоматически повторно включает выключатель после его защитного отключения, чтобы восстановить работу при самоустранившемся повреждении.",
+    "score": 1.0
+  }
+]
+```
+
+The live call returned three dictionary rows. The log keeps the exact hit.
+
+```text
+corpus: data/golden_set/parsed_docs/synthetic
+call: query_incidents(["DEMO-01"], top_k=5, index=index)
+[
+  [
+    "DEMO-01",
+    1000000000.0
+  ]
+]
+```
+
+```text
+call: get_document_chunks("DEMO-01", chunk_store=index.chunk_store)
+n_chunks: 5
+first_chunk:
+{
+  "source_file_id": "01.docx",
+  "section": "Вид справки",
+  "page": 1,
+  "text": "Завершенная"
+}
+remaining_chunks: 4
+```
+
+#### Missing-record cases
+
+```text
+call: lookup_abbreviation("XYZНЕСУЩЕСТВУЮЩАЯ")
+[]
+```
+
+```text
+call: lookup_abbreviation("")
+[]
+```
+
+```text
+call: query_incidents("АПВ")
+ValueError: query_incidents requires a BM25 index (pass index=...)
+```
+
+```text
+call: get_document_chunks("NO-SUCH-ID", chunk_store=index.chunk_store)
+[]
+```
+
+```text
+call: get_document_chunks("DEMO-01")
+[]
+```
+
+```text
+call: query_incidents(["zzzxxyyqqq"], top_k=5, index=index)
+[]
+```
+
 ## QA (n=30 questions)
 
 Model-parsed corpus (answers over each system's own parsed archive):
@@ -99,6 +209,28 @@ missing evidence (`qa_refusal_on_missing` and `qa_injection_refusal` are both
 metric and its `qa_gold_` twin isolates parsing quality from retrieval/answer
 quality (oracle cut).
 
+## Citation support: manual sample
+
+Grounding checks whether a citation is verbatim in the cited record. This section 
+is the manual check of claim support for v1 and v2.
+
+The sample uses the public synthetic questions and the stored v1 and v2
+answers on that set. The checkable items, with each answer and citation, are
+in `reports/citation_support_analysis.md`. We marked each citation
+`support`, `partial` or `none`and whether the answer is fully
+supported by its citations. 
+
+| system | answered items checked | citations checked | support | partial | none | answers fully supported |
+|---|---:|---:|---:|---:|---:|---:|
+| v1 | 7 | 19 | 9 | 10 | 0 | 3 |
+| v2 | 8 | 41 | 27 | 14 | 0 | 6 |
+
+v1 versus v2: v2 has more supporting citations and more fully covered answers
+(6 of 8, against 3 of 7 for v1). Citation support still lacks evidence on the
+big questions that touch a lot of documents. DEMO-Q07 asks about the whole
+archive, and neither system cites every outcome. DEMO-Q09 compares two
+documents, and the v2 quotes do not cover every claim in that comparison.
+
 ## Expert–judge agreement
 
 | task | paired items | mean absolute difference | category agreement |
@@ -106,13 +238,63 @@ quality (oracle cut).
 | parsing | 180 | 0.102 | 79.4% |
 | QA | 62 | 0.085 | 82.3% |
 
-These are pooled comparisons across baseline, v1 and v2 from the expert evaluated run.
-Parsing compares the judge's value score with the expert's value score on 180
-populated fields. QA compares answer scores on 62 answers with both scores.
-The expert used a continuous scale, while Mistral used 0, 0.5 and 1. Mean
-absolute difference uses those original scores. Category agreement groups
-expert scores into 0 below 0.25, 0.5 from 0.25 to below 0.75, and 1 from
-0.75 upward.
+These figures come from the earlier expert-reviewed run. They are pooled across
+baseline, v1 and v2. The paired review tables are in the private repository.
+The notes below give the sample size, the two label scales and the calculation.
+
+### Sample size
+
+Parsing uses 180 populated fields. Each of the three systems contributed 60
+reviewed fields, and every reviewed field had both an expert value score and a
+judge value score.
+
+QA uses 62 answers. The review tables contain the answers each system actually
+produced: 17 from baseline, 22 from v1 and 25 from v2. Two v1 answers had a
+judge score and no expert score, so they stay out of the comparison. The
+remaining 62 answers have both scores.
+
+The synthetic parsing tables have judge scores and empty expert scores, so they
+are outside this sample. Synthetic QA answers with expert scores were also left
+out of the reported 62.
+
+### Label scale
+
+The expert scored on a continious 0–1 scale and used intermediate values such as 0.2, 0.7 and 0.8. Mistral scored only 0, 0.5 or 1.
+
+Parsing compares the value scores. QA compares the answer scores.
+
+### Calculation
+
+Mean absolute difference uses the original scores:
+
+`MAE = (1/n) * sum |expert_i − judge_i|`
+
+Category agreement first maps each expert score onto the judge scale:
+
+- 0 when the expert score is below 0.25
+- 0.5 when the expert score is at least 0.25 and below 0.75
+- 1 when the expert score is 0.75 or higher
+
+It then counts the share of items whose mapped expert category equals the judge
+score. On the private tables this gives parsing MAE 0.102 and 143/180 = 79.4%,
+and QA MAE 0.085 and 51/62 = 82.3%.
+
+### Synthetic example
+
+The five items below are invented. They show the arithmetic; they are not rows
+from the private review tables.
+
+| item | expert | judge | absolute difference | expert category | category match |
+|---|---:|---:|---:|---:|---|
+| 1 | 0.90 | 1.0 | 0.10 | 1.0 | yes |
+| 2 | 0.80 | 1.0 | 0.20 | 1.0 | yes |
+| 3 | 0.50 | 0.5 | 0.00 | 0.5 | yes |
+| 4 | 0.20 | 0.5 | 0.30 | 0.0 | no |
+| 5 | 0.00 | 0.0 | 0.00 | 0.0 | yes |
+
+MAE = (0.10 + 0.20 + 0.00 + 0.30 + 0.00) / 5 = 0.12.
+
+Category agreement = 4/5 = 80%.
 
 ## Cost and latency
 
@@ -126,8 +308,18 @@ QA + oracle cut + judge):
 | Total | 516 | 2,675,871 | 323,156 | 9,559.97 |
 
 These totals count completed calls, including responses that failed downstream
-validation (the single v1 `13.doc` parse failure). Configured rates yield zero
-recorded cost in US dollars. Actual provider charges were unavailable.
+validation (the single v1 `13.doc` parse failure).
+
+Recorded cost is $0 because the course Qwen endpoint was free, the judge ran
+locally, so the config rates are 0. Token usage is exact: in total for both
+models it's 2,999,027 tokens (breakdowns for input and output tokens are present
+in the repo). If the same reported run had been billed at Alibaba’s Singapore
+list price for Qwen 3.8 27B ($0.50 input / $3.00 output per million tokens),
+the agent model cost would be about $2.05. Adding Mistral’s public API price
+for the judge would add about $0.10 ($0.25 / 1M input / $0.25 / 1M output).
+So in total we'd spend $2.15. We rounded it up as the highest possible cost
+with all possible failures and retries, so "about $3" is a rounded estimate
+in the worst case.
 
 ## Error analysis (v1 → v2)
 
